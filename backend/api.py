@@ -8,6 +8,7 @@ import logging
 import queue
 import re
 import sqlite3
+import threading
 
 from . import db, quiz
 from .engine import bus, simulator, core as engine, rules as engine_rules, store as engine_store
@@ -17,6 +18,9 @@ from .security import api_error, protected
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 log = logging.getLogger("cyberguard")
+
+# --- التعديل الأمني: صمام أمان لمنع هجوم رفع الملفات المتزامن (DoS) ---
+file_scan_lock = threading.Semaphore(5)
 
 
 def _save(kind, result):
@@ -67,36 +71,49 @@ def scan_phishing():
 @bp.post("/scan/file")
 @protected
 def scan_file():
-    f1, f2 = request.files.get("file"), request.files.get("file2")
-    if not f1 or not f1.filename:
-        return api_error("no_file")
-    expected = None
-    if request.form.get("expected", "").strip():
-        expected = file_check.valid_hash(request.form["expected"])
-        if not expected:
-            return api_error("invalid_hash")
+    # التعديل الأمني: محاولة الحصول على تصريح (السماح بـ 5 طلبات فقط في نفس الوقت)
+    if not file_scan_lock.acquire(blocking=False):
+        return api_error("rate_limit", 429)
+        
     try:
-        results = [file_check.analyze(f1)]
-        if f2 and f2.filename:
-            results.append(file_check.analyze(f2))
-    except ScanError as e:
-        return api_error(e.code)
-    for r, field in zip(results, ("modified", "modified2")):
-        _save("file", r)
+        f1, f2 = request.files.get("file"), request.files.get("file2")
+        if not f1 or not f1.filename:
+            return api_error("no_file")
+            
+        expected = None
+        if request.form.get("expected", "").strip():
+            expected = file_check.valid_hash(request.form["expected"])
+            if not expected:
+                return api_error("invalid_hash")
+                
         try:
-            ms = int(request.form.get(field, ""))
-        except ValueError:
-            ms = None
-        try:
-            r["history"] = db.record_file_history(r["name"], r["size"], r["sha256"], ms)
-        except sqlite3.Error:
-            log.exception("could not log file history")
-    compare = None
-    if len(results) == 2:
-        compare = {"against": "file", "match": results[0]["sha256"] == results[1]["sha256"]}
-    elif expected:
-        compare = {"against": "hash", "match": results[0]["sha256"] == expected}
-    return jsonify({"ok": True, "files": results, "compare": compare})
+            results = [file_check.analyze(f1)]
+            if f2 and f2.filename:
+                results.append(file_check.analyze(f2))
+        except ScanError as e:
+            return api_error(e.code)
+            
+        for r, field in zip(results, ("modified", "modified2")):
+            _save("file", r)
+            try:
+                ms = int(request.form.get(field, ""))
+            except ValueError:
+                ms = None
+            try:
+                r["history"] = db.record_file_history(r["name"], r["size"], r["sha256"], ms)
+            except sqlite3.Error:
+                log.exception("could not log file history")
+                
+        compare = None
+        if len(results) == 2:
+            compare = {"against": "file", "match": results[0]["sha256"] == results[1]["sha256"]}
+        elif expected:
+            compare = {"against": "hash", "match": results[0]["sha256"] == expected}
+            
+        return jsonify({"ok": True, "files": results, "compare": compare})
+    finally:
+        # التعديل الأمني: إطلاق التصريح ليقوم طلب آخر باستخدامه
+        file_scan_lock.release()
 
 
 @bp.get("/quiz")
@@ -196,8 +213,6 @@ def _int(name, default, lo=1, hi=500):
 
 
 def _session():
-    # This is only a display/query filter inside the already isolated visitor DB;
-    # it is never used to authorize access to another visitor's records.
     value = request.args.get("session", "")
     return value if value and len(value) <= 128 and re.fullmatch(r"[A-Za-z0-9:_-]+", value) else None
 

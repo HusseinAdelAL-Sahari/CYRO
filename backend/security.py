@@ -14,7 +14,6 @@ import config
 _hits = defaultdict(deque)
 _last_prune = 0.0
 
-
 def _prune(now):
     """Drop idle IPs so the table cannot grow forever."""
     global _last_prune
@@ -24,18 +23,14 @@ def _prune(now):
     for ip in [k for k, d in list(_hits.items()) if not d or now - d[-1] > 60]:
         _hits.pop(ip, None)
 
-
 class BlockedHost(Exception):
     """Host resolves to a non-public address."""
-
 
 class ResolveError(Exception):
     """Host could not be resolved."""
 
-
 def api_error(code, status=400):
     return jsonify({"ok": False, "error": code}), status
-
 
 def protected(fn):
     """CSRF (for POST) + per-IP rate limit for API endpoints."""
@@ -46,8 +41,10 @@ def protected(fn):
             expected = session.get("csrf_token", "")
             if not expected or not hmac.compare_digest(sent, expected):
                 return api_error("csrf", 403)
+        
         now = time.time()
         q = _hits[request.remote_addr]
+        
         while q and now - q[0] > 60:
             q.popleft()
         if len(q) >= config.RATE_LIMIT_PER_MIN:
@@ -56,7 +53,6 @@ def protected(fn):
         _prune(now)
         return fn(*a, **kw)
     return wrapper
-
 
 def _blocked_ip(text):
     try:
@@ -67,7 +63,6 @@ def _blocked_ip(text):
     if mapped:
         ip = mapped
     return (not ip.is_global) or ip.is_multicast
-
 
 def resolve_public(host, port=443):
     """Return public IPs for host or raise BlockedHost / ResolveError."""
