@@ -514,3 +514,67 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(28,75,143,.10),transparen
 .footer-line{gap:9px}.footer-dev{color:var(--muted);font-size:.76rem}.footer-dev strong{color:#DCEBFF;font-weight:700;letter-spacing:.015em}
 @media(max-width:820px){.side{box-shadow:0 18px 60px rgba(0,0,0,.48)}.side-meta-stack{margin-top:12px}}
 @media(max-width:560px){.site-footer{padding-inline:14px}.footer-line{gap:7px}}
+
+
+/* Sidebar layout correction: keep the HEXORA identity card below navigation */
+.side{
+  box-sizing:border-box;
+  min-height:0;
+  overflow:hidden;
+}
+.nav{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(120,150,190,.28) transparent;
+  padding-inline:2px;
+}
+.nav::-webkit-scrollbar{width:5px}
+.nav::-webkit-scrollbar-track{background:transparent}
+.nav::-webkit-scrollbar-thumb{background:rgba(120,150,190,.28);border-radius:99px}
+.side-meta-stack{
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  margin-top:0;
+  padding:12px 0 0;
+  position:relative;
+  z-index:2;
+  background:linear-gradient(180deg,rgba(13,21,34,0),rgba(13,21,34,.98) 18%);
+}
+.side-identity{
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  gap:10px;
+  padding:12px;
+}
+.side-meta-stack .tagline{
+  display:block;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+.side-team strong{
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+@media(max-width:820px){
+  .side{
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .nav{
+    flex:0 0 auto;
+    min-height:auto;
+    overflow:visible;
+    padding-inline:0;
+  }
+  .side-meta-stack{
+    margin-top:12px;
+    background:none;
+  }
+}
