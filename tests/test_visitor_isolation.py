@@ -40,30 +40,23 @@ class VisitorIsolationTest(unittest.TestCase):
                                headers={"X-CSRF-Token": token_a})
         self.assertEqual(response.status_code, 403)
 
-    def test_scans_and_reports_are_not_shared(self):
+    def test_visitor_scan_quiz_file_and_report_data_are_not_retained(self):
         token = db.set_owner(self.owner_a)
         try:
             db.init_db()
             result = {"url": "https://example.com/", "verdict": "safe", "score": 0, "findings": []}
-            db.record_scan("url", result)
-            rid = db.create_report("private report", None)
-            db.record_quiz({"score": 1, "total": 1, "percent": 100, "level": "test"})
-            db.record_file_history("private.txt", 10, "a" * 64, None)
-            self.assertIsNotNone(rid)
+            self.assertIsNone(db.record_scan("url", result))
+            self.assertIsNone(db.create_report("private report", None))
+            self.assertIsNone(db.record_quiz({"score": 1, "total": 1, "percent": 100, "level": "test"}))
+            self.assertIsNone(db.record_file_history("private.txt", 10, "a" * 64, None))
         finally:
             db.reset_owner(token)
 
-        self.assertEqual(len(self.a.get("/api/scans").get_json()["scans"]), 1)
-        self.assertEqual(len(self.b.get("/api/scans").get_json()["scans"]), 0)
-        self.assertEqual(len(self.a.get("/api/reports").get_json()["reports"]), 1)
-        self.assertEqual(len(self.b.get("/api/reports").get_json()["reports"]), 0)
-        self.assertEqual(self.b.get(f"/api/reports/{rid}/pdf").status_code, 404)
-        token = db.set_owner(self.owner_b)
-        try:
-            self.assertEqual(db.list_file_history(), [])
-        finally:
-            db.reset_owner(token)
-
+        self.assertEqual(self.a.get("/api/scans").get_json()["scans"], [])
+        self.assertEqual(self.b.get("/api/scans").get_json()["scans"], [])
+        self.assertEqual(self.a.get("/api/reports").get_json()["reports"], [])
+        self.assertEqual(self.b.get("/api/reports").get_json()["reports"], [])
+        self.assertEqual(self.a.get("/api/file-history").get_json()["history"], [])
 
     def test_soc_events_alerts_and_incidents_are_not_shared(self):
         token = db.set_owner(self.owner_a)

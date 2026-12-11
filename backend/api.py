@@ -24,13 +24,13 @@ file_scan_lock = threading.Semaphore(5)
 
 
 def _save(kind, result):
-    """Persist a scan; a storage failure must not hide the scan result."""
+    """Return scan results without retaining visitor data on the server."""
     try:
         result["saved"] = bool(db.record_scan(kind, result))
     except sqlite3.Error:
         log.exception("could not save scan")
         result["saved"] = False
-    engine.ingest_scan(kind, result)      # real scan -> security event -> detection
+    # Visitor scan contents are deliberately not forwarded to SOC storage.
 
 
 def _json_text(field):

@@ -8,7 +8,7 @@
           f_match: "المحتوى متطابق: الـ Hash نفسه، فلم يتغير الملف.",
           f_diff: "المحتوى مختلف: تغيّر الملف أو أنه ملف آخر.",
           f_mod: "آخر تعديل (من جهازك)", f_status: "مقارنة بآخر فحص", f_new: "ملف جديد: لم يُفحص من قبل", f_unch: "لم يتغير منذ آخر فحص", f_chg: "تغيّر المحتوى منذ آخر فحص",
-          f_prev: "البصمة السابقة", f_hist: "سجل فحوصات الملفات وتغييراتها", f_hist_none: "لا توجد فحوصات ملفات مسجلة بعد.",
+          f_prev: "البصمة السابقة", f_hist: "سجل فحوصات الملفات وتغييراتها", f_hist_none: "لا يتم حفظ أسماء الملفات أو بصماتها أو سجل الفحص على الخادم.",
           f_vs_file: "مقارنة الملفين", f_vs_hash: "مقارنة مع الـ Hash المتوقع" },
     en: { f_a: "First file", f_b: "Second file (optional, to compare)", f_exp: "Or compare with an expected hash (SHA-256)",
           f_exp_ph: "64 hex characters", f_btn: "Compute SHA-256 and verify",
@@ -17,7 +17,7 @@
           f_match: "Content matches: identical hash, so the file has not changed.",
           f_diff: "Content differs: the file changed or it is a different file.",
           f_mod: "Last modified (from your device)", f_status: "Compared with last check", f_new: "New file: never checked before", f_unch: "Unchanged since the last check", f_chg: "Content changed since the last check",
-          f_prev: "Previous hash", f_hist: "File check and change log", f_hist_none: "No file checks recorded yet.",
+          f_prev: "Previous hash", f_hist: "File check and change log", f_hist_none: "File names, hashes, and scan history are not stored on the server.",
           f_vs_file: "Comparing the two files", f_vs_hash: "Comparing with the expected hash" }
   });
   const form = document.getElementById("fileForm");

@@ -3,13 +3,13 @@
   CG.add({
     ar: { rp_new: "إنشاء تقرير جديد", rp_title: "عنوان التقرير", rp_title_ph: "مثال: تقرير فحوصات المعرض", rp_scope: "نطاق التقرير",
           rp_last10: "آخر 10 عمليات فحص", rp_last50: "آخر 50 عملية فحص", rp_all: "كل عمليات الفحص", rp_create: "إنشاء التقرير",
-          rp_saved: "التقارير المحفوظة", rp_history: "سجل عمليات الفحص", rp_none: "لا توجد تقارير بعد.", rp_hist_none: "لا توجد عمليات فحص مسجلة بعد.",
-          rp_done: "تم إنشاء التقرير. يمكنك تنزيله من القائمة أدناه.", err_no_scans: "لا توجد عمليات فحص لإنشاء تقرير منها. أجرِ فحصًا أولًا.",
+          rp_saved: "التقارير المحفوظة", rp_history: "سجل عمليات الفحص", rp_none: "لا تُحفظ تقارير الزوار على الخادم حفاظًا على الخصوصية.", rp_hist_none: "لا يُحتفظ بسجل الفحص؛ تظهر النتيجة وقت الفحص فقط.",
+          rp_done: "تم إنشاء التقرير. يمكنك تنزيله من القائمة أدناه.", err_no_scans: "لا تُحفظ نتائج الفحص على الخادم؛ لا يمكن إنشاء تقرير من سجل غير محفوظ.",
           rp_pdf_ar: "PDF عربي", rp_pdf_en: "PDF English", rp_scans: "عملية فحص" },
     en: { rp_new: "Create a new report", rp_title: "Report title", rp_title_ph: "e.g. Expo scan report", rp_scope: "Report scope",
           rp_last10: "Last 10 scans", rp_last50: "Last 50 scans", rp_all: "All scans", rp_create: "Create report",
-          rp_saved: "Saved reports", rp_history: "Scan history", rp_none: "No reports yet.", rp_hist_none: "No scans recorded yet.",
-          rp_done: "Report created. Download it from the list below.", err_no_scans: "There are no scans to build a report from. Run a scan first.",
+          rp_saved: "Saved reports", rp_history: "Scan history", rp_none: "Visitor reports are not stored on the server for privacy.", rp_hist_none: "Scan history is not retained; results are shown only when a scan runs.",
+          rp_done: "Report created. Download it from the list below.", err_no_scans: "Scan results are not stored on the server, so a report cannot be generated from history.",
           rp_pdf_ar: "PDF عربي", rp_pdf_en: "PDF English", rp_scans: "scans" }
   });
   const el = CG.el;

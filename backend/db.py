@@ -6,6 +6,7 @@ import threading
 import time
 from contextvars import ContextVar
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import config
@@ -31,11 +32,15 @@ def current_owner_session():
 
 
 def _database_path():
+    """Keep SOC simulation state in temporary runtime storage, outside the project tree."""
+    import tempfile
+    runtime_dir = Path(tempfile.gettempdir()) / "cyro-runtime"
     owner = _OWNER.get()
     if not owner:
-        return config.DB_PATH
+        return runtime_dir / "cyberguard.sqlite3"
     digest = hashlib.sha256(owner.encode("utf-8")).hexdigest()
-    return config.BASE_DIR / "data" / "visitors" / (digest + ".sqlite3")
+    return runtime_dir / "visitors" / (digest + ".sqlite3")
+
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS scans(
@@ -163,28 +168,13 @@ def safe_target(kind, result):
 
 
 def record_scan(kind, result):
-    con = connect()
-    try:
-        with con:
-            cur = con.execute("INSERT INTO scans(type,target,verdict,score) VALUES(?,?,?,?)",
-                              (kind, safe_target(kind, result), result["verdict"], result["score"]))
-            sid = cur.lastrowid
-            con.executemany("INSERT INTO scan_results(scan_id,code,severity,points,detail_json) VALUES(?,?,?,?,?)",
-                            [(sid, f["code"], f["severity"], f["points"], json.dumps(f, ensure_ascii=False))
-                             for f in result["findings"]])
-        return sid
-    finally:
-        con.close()
+    """Visitor scan results are returned to the browser and never retained."""
+    return None
 
 
 def record_quiz(r):
-    con = connect()
-    try:
-        with con:
-            con.execute("INSERT INTO quiz_results(score,total,percent,level) VALUES(?,?,?,?)",
-                        (r["score"], r["total"], r["percent"], r["level"]))
-    finally:
-        con.close()
+    """Quiz scores are not stored on the server."""
+    return None
 
 
 def _rows(con, sql, args=()):
@@ -270,21 +260,8 @@ def get_report(rid):
 
 
 def record_file_history(name, size, sha256, modified_ms):
-    """Log a file check and compare with the previous check of the same file name."""
-    from datetime import datetime
-    mod = None
-    if isinstance(modified_ms, int) and 0 < modified_ms < 4_102_444_800_000:
-        mod = datetime.fromtimestamp(modified_ms / 1000).strftime("%Y-%m-%dT%H:%M:%S")
-    con = connect()
-    try:
-        with con:
-            prev = con.execute("SELECT sha256 FROM file_history WHERE name=? ORDER BY id DESC LIMIT 1", (name,)).fetchone()
-            status = "new" if not prev else "unchanged" if prev[0] == sha256 else "changed"
-            con.execute("INSERT INTO file_history(name,size,sha256,modified_at,status,previous_sha256) VALUES(?,?,?,?,?,?)",
-                        (name, size, sha256, mod, status, prev[0] if prev and status == "changed" else None))
-        return {"status": status, "modified_at": mod, "previous_sha256": prev[0] if prev and status == "changed" else None}
-    finally:
-        con.close()
+    """File names, hashes, and scan history are never retained."""
+    return None
 
 
 def list_file_history(limit=30):
@@ -297,7 +274,7 @@ def list_file_history(limit=30):
 
 
 # ---- housekeeping: remove stale per-visitor databases ----
-VISITOR_TTL_DAYS = 30
+VISITOR_TTL_DAYS = 1
 _last_cleanup = 0.0
 
 
@@ -308,7 +285,8 @@ def cleanup_visitors():
     if now - _last_cleanup < 3600:
         return
     _last_cleanup = now
-    folder = config.BASE_DIR / "data" / "visitors"
+    import tempfile
+    folder = Path(tempfile.gettempdir()) / "cyro-runtime" / "visitors"
     if not folder.is_dir():
         return
     cutoff = now - VISITOR_TTL_DAYS * 86400

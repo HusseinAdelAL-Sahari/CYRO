@@ -17,9 +17,9 @@
 - **Rule-based detection:** documented detection rules and automated application-level responses.
 - **Simulation lab:** controlled scenarios covering Brute Force, Port Scan, DDoS, Phishing, and Malware.
 - **URL and phishing analysis:** rule-based indicators with explanations.
-- **File integrity utility:** SHA-256 hashing and file-change tracking.
+- **File integrity utility:** SHA-256 hashing and file comparison; file names, hashes, and scan history are not retained.
 - **Password analysis:** runs in the browser; entered passwords are not sent to or stored by the application.
-- **Security awareness quiz:** questions with results and PDF reporting.
+- **Security awareness quiz:** questions and a result shown in the current session; scores are not stored.
 - **Attack visualization:** illustrative map paths for simulated events; reserved test IP addresses are not real geographic origins.
 - **Secure communication lab:** browser-based cryptographic demonstrations and simulated interception/tampering scenarios.
 
@@ -83,6 +83,7 @@ python app.py
 - A clean result from an individual analysis tool does not guarantee that an item is safe.
 - The platform is a prototype and should not be treated as a production-grade enterprise security control without independent testing, hardening, and integration with real infrastructure.
 - Do not enter real users' passwords or sensitive production data during demonstrations.
+- Visitor URL, phishing, file-scan, and quiz results are processed for the current response only; they are not stored in visitor history or forwarded to SOC event storage. SOC simulation telemetry uses temporary runtime storage and is pruned after one day.
 
 - يعتمد الكشف على قواعد محددة، وليس على نموذج ذكاء اصطناعي أو تعلم آلي.
 - الحظر والعزل المحاكيان لا يطبّقان ضوابط على الأجهزة الحقيقية أو البنية التحتية للشبكة.
