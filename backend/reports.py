@@ -75,7 +75,7 @@ class _Doc:
         c.rect(0, self.h - 30, self.w, 30, stroke=0, fill=1)
         c.setFillColorRGB(1, 1, 1)
         c.setFont("CG-B", 11)
-        c.drawString(self.m, self.h - 20, "CYRO")
+        c.drawString(self.m, self.h - 20, "CYRO  |  HEXOUR Technology")
         c.setFont("CG", 8)
         c.drawRightString(self.w - self.m, self.h - 20, "Intelligent Cybersecurity Platform")
         c.setFillColor(MUTED)

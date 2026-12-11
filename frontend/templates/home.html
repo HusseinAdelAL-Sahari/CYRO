@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title_key %}nav_home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h2 class="hero-title" data-i18n="h_title"></h2>
+    <p class="hero-lead" data-i18n="h_lead"></p>
+    <form class="quick" id="quickForm" novalidate>
+      <label class="sr" for="quickInput" data-i18n="url_label"></label>
+      <input id="quickInput" class="quick-input" type="text" dir="ltr" maxlength="2048" autocomplete="off" spellcheck="false" data-i18n-ph="url_ph">
+      <button id="quickBtn" class="quick-btn" type="submit" data-i18n="h_check"></button>
+    </form>
+    <div class="examples" id="quickEx"><span class="ex-label" data-i18n="ex_label"></span></div>
+    <div id="quickOut" class="quick-out" aria-live="polite"></div>
+  </div>
+  <nav class="stack" aria-label="tools">
+    <a class="cap c1" href="/url-scanner"><svg class="ico"><use href="#i-link"/></svg><span><strong data-i18n="nav_url"></strong><small data-i18n="h_url_d"></small></span></a>
+    <a class="cap c2" href="/phishing"><svg class="ico"><use href="#i-mail"/></svg><span><strong data-i18n="nav_phish"></strong><small data-i18n="h_ph_d"></small></span></a>
+    <a class="cap c3" href="/file-checker"><svg class="ico"><use href="#i-file"/></svg><span><strong data-i18n="nav_file"></strong><small data-i18n="h_file_d"></small></span></a>
+    <a class="cap c4" href="/quiz"><svg class="ico"><use href="#i-game"/></svg><span><strong data-i18n="nav_quiz"></strong><small data-i18n="h_quiz_d"></small></span></a>
+    <a class="cap c5" href="/password"><svg class="ico"><use href="#i-key"/></svg><span><strong data-i18n="nav_pass"></strong><small data-i18n="h_pass_d"></small></span></a>
+  </nav>
+</section>
+
+<section class="habits" aria-labelledby="habT">
+  <h2 id="habT" class="section-title" data-i18n="h_habits"></h2>
+  <div class="habit-grid">
+    <article class="habit"><b>1</b><h3 data-i18n="h1_t"></h3><p data-i18n="h1_d"></p></article>
+    <article class="habit"><b>2</b><h3 data-i18n="h2_t"></h3><p data-i18n="h2_d"></p></article>
+    <article class="habit"><b>3</b><h3 data-i18n="h3_t"></h3><p data-i18n="h3_d"></p></article>
+  </div>
+</section>
+
+<section class="adv">
+  <h2 class="section-title" data-i18n="h_adv"></h2>
+  <div class="adv-row">
+    <a class="pill-link" href="/lab"><svg class="ico sm"><use href="#i-lab"/></svg><span data-i18n="nav_lab"></span></a>
+    <a class="pill-link" href="/comm"><svg class="ico sm"><use href="#i-comm"/></svg><span data-i18n="nav_comm"></span></a>
+    <a class="pill-link" href="/soc"><svg class="ico sm"><use href="#i-soc"/></svg><span data-i18n="nav_soc"></span></a>
+    <a class="pill-link" href="/dashboard"><svg class="ico sm"><use href="#i-dashboard"/></svg><span data-i18n="nav_dash"></span></a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js') }}"></script><script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

@@ -108,6 +108,17 @@ def public():
              "options": {"ar": q[4], "en": q[5]}} for q in Q]
 
 
+def check(qid, pick):
+    """Instant feedback for one question (game mode). pick=None means time ran out."""
+    for q in Q:
+        if q[0] == qid:
+            if pick is not None and (not isinstance(pick, int) or isinstance(pick, bool) or not 0 <= pick < len(q[4])):
+                return None
+            return {"id": qid, "picked": pick, "correct": q[6], "ok": pick == q[6],
+                    "explain": {"ar": q[7], "en": q[8]}}
+    return None
+
+
 def level(pct):
     return "excellent" if pct >= 85 else "good" if pct >= 60 else "fair" if pct >= 40 else "low"
 

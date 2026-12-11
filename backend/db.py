@@ -41,7 +41,6 @@ def _database_path():
     digest = hashlib.sha256(owner.encode("utf-8")).hexdigest()
     return runtime_dir / "visitors" / (digest + ".sqlite3")
 
-
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS scans(
   id INTEGER PRIMARY KEY AUTOINCREMENT,

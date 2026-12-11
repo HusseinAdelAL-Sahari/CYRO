@@ -9,7 +9,7 @@
           f_diff: "المحتوى مختلف: تغيّر الملف أو أنه ملف آخر.",
           f_mod: "آخر تعديل (من جهازك)", f_status: "مقارنة بآخر فحص", f_new: "ملف جديد: لم يُفحص من قبل", f_unch: "لم يتغير منذ آخر فحص", f_chg: "تغيّر المحتوى منذ آخر فحص",
           f_prev: "البصمة السابقة", f_hist: "سجل فحوصات الملفات وتغييراتها", f_hist_none: "لا يتم حفظ أسماء الملفات أو بصماتها أو سجل الفحص على الخادم.",
-          f_vs_file: "مقارنة الملفين", f_vs_hash: "مقارنة مع الـ Hash المتوقع" },
+          f_lead: "اختر ملفًا لنحسب بصمته (SHA-256) ونفحص امتداده ونوعه الحقيقي، فنكشف الملفات التنفيذية المتخفية والامتدادات المزدوجة. يمكنك مقارنة ملفين أو مقارنة بصمة منشورة على موقع التحميل.", f_vs_file: "مقارنة الملفين", f_vs_hash: "مقارنة مع الـ Hash المتوقع" },
     en: { f_a: "First file", f_b: "Second file (optional, to compare)", f_exp: "Or compare with an expected hash (SHA-256)",
           f_exp_ph: "64 hex characters", f_btn: "Compute SHA-256 and verify",
           f_hint: "The file is neither stored nor executed. Maximum size:",
@@ -18,9 +18,12 @@
           f_diff: "Content differs: the file changed or it is a different file.",
           f_mod: "Last modified (from your device)", f_status: "Compared with last check", f_new: "New file: never checked before", f_unch: "Unchanged since the last check", f_chg: "Content changed since the last check",
           f_prev: "Previous hash", f_hist: "File check and change log", f_hist_none: "File names, hashes, and scan history are not stored on the server.",
-          f_vs_file: "Comparing the two files", f_vs_hash: "Comparing with the expected hash" }
+          f_lead: "Pick a file and we compute its fingerprint (SHA-256) and check its extension against its real type, catching disguised executables and double extensions. You can compare two files, or compare with a hash published on the download page.", f_vs_file: "Comparing the two files", f_vs_hash: "Comparing with the expected hash" }
   });
   const form = document.getElementById("fileForm");
+  const lead = document.createElement("p"); lead.className = "tool-lead"; form.parentNode.insertBefore(lead, form);
+  const setLead = function () { lead.textContent = CG.t("f_lead"); };
+  document.addEventListener("cg:lang", setLead); setLead();
   const maxBytes = Number(form.dataset.maxMb) * 1024 * 1024;
   const out = document.getElementById("result");
   const btn = document.getElementById("fileBtn");

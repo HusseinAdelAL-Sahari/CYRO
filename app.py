@@ -99,6 +99,10 @@ def create_app():
         return render_template("tool_stub.html", active="", key="err_500", icon="shield"), 500
 
     @app.route("/")
+    def home():
+        return render_template("home.html", active="home")
+
+    @app.route("/dashboard")
     def dashboard():
         return render_template("dashboard.html", active="dashboard")
 

@@ -20,6 +20,13 @@ class ScanError(Exception):
 BRANDS = ["paypal", "apple", "microsoft", "google", "amazon", "facebook", "instagram", "netflix",
           "whatsapp", "binance", "alrajhi", "snapchat", "twitter", "linkedin", "dhl", "fedex",
           "aramex", "absher", "icloud", "outlook"]
+# Registrable domains that really belong to the brands above (avoids false alarms such as amazonaws.com).
+OFFICIAL = {"paypal.com", "paypal.me", "apple.com", "icloud.com", "microsoft.com", "microsoftonline.com", "office.com",
+            "live.com", "outlook.com", "google.com", "googleapis.com", "googleusercontent.com", "gstatic.com",
+            "google.com.sa", "amazon.com", "amazon.sa", "amazon.ae", "amazonaws.com", "facebook.com", "fb.com",
+            "instagram.com", "netflix.com", "whatsapp.com", "whatsapp.net", "binance.com", "alrajhibank.com.sa",
+            "snapchat.com", "twitter.com", "x.com", "linkedin.com", "dhl.com", "fedex.com", "aramex.com",
+            "absher.sa", "my.gov.sa"}
 SUSP_TLDS = {"zip", "mov", "tk", "ml", "ga", "cf", "gq", "xyz", "top", "click", "work", "support",
              "country", "kim", "loan", "men", "icu", "buzz", "rest", "cyou", "cfd", "sbs", "monster"}
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly", "cutt.ly", "rb.gy",
@@ -60,7 +67,7 @@ def _registrable(host):
 
 
 def parse(raw):
-    """Validate and normalise. Returns (parts, host, ascii_host, assumed)."""
+    """Validate and normalise. Returns (parts, host, ascii_host, assumed, is_ip)."""
     raw = (raw or "").strip()
     if not raw:
         raise ScanError("empty")
@@ -108,6 +115,17 @@ def _tls_check(host, ip):
         return build("tls_unreachable", 0)
 
 
+def _internet_up():
+    """True if DNS works at all (so a failed lookup really means the domain is missing, not that we are offline)."""
+    for probe in ("example.com", "cloudflare.com"):
+        try:
+            socket.getaddrinfo(probe, 443, type=socket.SOCK_STREAM)
+            return True
+        except (socket.gaierror, UnicodeError):
+            continue
+    return False
+
+
 def analyze(raw, network=True):
     parts, host, ahost, assumed, is_ip = parse(raw)
     findings = []
@@ -136,7 +154,7 @@ def analyze(raw, network=True):
     tld = ahost.rsplit(".", 1)[-1]
     if not is_ip and tld in SUSP_TLDS:
         add("susp_tld", 12, tld=tld)
-    if not is_ip:
+    if not is_ip and reg not in OFFICIAL:
         segs = [s for lbl in [name] + subs for s in lbl.split("-")]
         for b in BRANDS:
             direct = name != b and any(s == b or s.startswith(b) for s in segs)
@@ -174,7 +192,10 @@ def analyze(raw, network=True):
         except security.BlockedHost:
             raise ScanError("internal_blocked")
         except security.ResolveError:
-            add("dns_fail", 10)
+            if _internet_up():
+                add("dns_fail", 10)
+            else:
+                add("offline", 0)
 
     score = min(100, sum(f["points"] for f in findings))
     findings.sort(key=lambda f: -f["points"])

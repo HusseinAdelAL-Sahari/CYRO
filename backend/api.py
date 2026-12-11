@@ -122,6 +122,18 @@ def quiz_questions():
     return jsonify({"ok": True, "questions": quiz.public()})
 
 
+@bp.post("/quiz/check")
+@protected
+def quiz_check():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("id"), str):
+        return api_error("invalid_json")
+    res = quiz.check(body["id"], body.get("pick"))
+    if res is None:
+        return api_error("invalid_json")
+    return jsonify({"ok": True, "result": res})
+
+
 @bp.post("/quiz/submit")
 @protected
 def quiz_submit():

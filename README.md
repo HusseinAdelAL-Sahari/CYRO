@@ -1,126 +1,68 @@
 # CYRO — Intelligent Cybersecurity Platform
 
-**CYRO** is a locally runnable cybersecurity platform prototype that brings together security monitoring concepts, rule-based threat analysis, incident management, security tools, and controlled attack simulations in one interface.
+> تطوير فريق **HEXORA Technology** · Developed by the HEXORA Technology team
 
-**Important scope note:** CYRO demonstrates detection and response workflows. Blocking and isolation actions in the simulation environment are performed by an application-level simulated firewall stored in the local database; they do **not** modify the host operating system or a real network firewall.
+منصة أمن سيبراني تفاعلية تعمل **محليًا بالكامل ودون إنترنت**: أدوات فحص، مركز عمليات SOC، مختبر محاكاة هجمات، **خريطة هجمات مباشرة**، ومحرك كشف واستجابة دفاعية آلية.
 
-**CYRO** منصة تجريبية للأمن السيبراني تعمل محليًا، وتجمع مفاهيم المراقبة الأمنية وتحليل التهديدات القائم على القواعد وإدارة الحوادث وأدوات الفحص ومحاكاة سيناريوهات الهجمات ضمن واجهة واحدة.
+> كلمة «الذكية» تعني التحليل والاستجابة الآليين بقواعد معلنة وليست نموذج تعلم آلي.
 
-**توضيح مهم حول النطاق:** تعرض المنصة آليات الكشف والاستجابة الأمنية. أما إجراءات الحظر والعزل في بيئة المحاكاة فتُنفّذ عبر جدار حماية محاكى على مستوى التطبيق وتُسجّل في قاعدة البيانات المحلية؛ ولا تغيّر إعدادات نظام التشغيل أو جدار حماية الشبكة الحقيقي.
+## التشغيل على Windows
+1. ثبّت Python 3.10+ (فعّل Add Python to PATH).
+2. انقر مرتين على `run.bat` (ينشئ بيئة افتراضية ويثبّت المكتبات ويفتح المتصفح). **المرة الأولى فقط تحتاج إنترنت لتثبيت المكتبات**، وبعدها يعمل دون إنترنت.
+3. أو يدويًا: `pip install -r requirements.txt` ثم `python app.py` ثم افتح http://127.0.0.1:5000
 
----
+## الصفحات
+| الصفحة | الوظيفة |
+|---|---|
+| لوحة التحكم | حالة النظام، الأحداث، التهديدات، الحوادث النشطة، خط الكشف الزمني، توزيع الخطورة، إحصاءات الهجمات، ونتائج الأدوات |
+| مركز SOC | مراقبة مباشرة، إدارة التنبيهات (اعتماد/حل)، تتبع الحوادث وإغلاقها وتقرير PDF، قواعد الكشف، السجلات مع مرشحات |
+| مختبر المحاكاة | 5 سيناريوهات: Brute Force، Port Scan، DDoS، Phishing، Malware — بدء/إيقاف مؤقت/استئناف/إيقاف/إعادة ضبط |
+| فاحص الروابط / كاشف التصيد | تحليل بقواعد معلنة، تفسير كل مؤشر |
+| محلل كلمات المرور | داخل المتصفح فقط، لا يُرسل ولا يُحفظ |
+| سلامة الملفات | SHA-256 ومقارنة الملفات؛ لا تُحفظ الأسماء أو البصمات أو سجل الفحص |
+| تحدّي الوعي الأمني | 12 موقفًا بنقاط وشرح فوري ورتبة نهائية؛ النتيجة تظهر في الجلسة ولا تُحفظ |
+| التقارير | صفحة التقارير؛ لا تُحفظ نتائج الزوار لإنشاء تقارير لاحقة |
 
-## Core capabilities | الوظائف الرئيسية
+## خريطة الهجمات
+خريطة عالم منقّطة تعمل دون إنترنت (بيانات Natural Earth، ملك عام). عند كل حدث يرسم النظام قوسًا من **نقطة المصدر** إلى **الخادم المحمي**: أحمر إن نفذ الهجوم، أخضر إن حُظر، أزرق للمستخدم المحلي. تظهر في لوحة التحكم ومركز SOC والمختبر، وتُقرأ من الأحداث المخزنة في قاعدة البيانات.
+- مصادر المحاكاة عناوين اختبار محجوزة ليس لها موقع حقيقي، لذلك تُعرض كنقاط توضيحية موسومة SIM-01…SIM-16، **ولا تمثل دولًا أو مواقع فعلية**.
+- لا تُرسم الفحوصات الحقيقية للأدوات على الخريطة لأن موقعها غير معروف، ولا يُختلق لها موقع.
+- موقع الخادم المحمي يُضبط في `config.py` عبر `LAB_SERVER_GEO = (خط العرض, خط الطول)`.
 
-- **SOC dashboard:** security events, alerts, incidents, severity distribution, and activity timelines.
-- **Security operations:** review and resolve alerts, track incidents, inspect logs, and generate PDF reports.
-- **Rule-based detection:** documented detection rules and automated application-level responses.
-- **Simulation lab:** controlled scenarios covering Brute Force, Port Scan, DDoS, Phishing, and Malware.
-- **URL and phishing analysis:** rule-based indicators with explanations.
-- **File integrity utility:** SHA-256 hashing and file comparison; file names, hashes, and scan history are not retained.
-- **Password analysis:** runs in the browser; entered passwords are not sent to or stored by the application.
-- **Security awareness quiz:** questions and a result shown in the current session; scores are not stored.
-- **Attack visualization:** illustrative map paths for simulated events; reserved test IP addresses are not real geographic origins.
-- **Secure communication lab:** browser-based cryptographic demonstrations and simulated interception/tampering scenarios.
+## مختبر الاتصال الآمن (Secure Communication Lab)
+مرسل ← قناة ← مهاجم ← مستقبل. اكتب رسالة وأرسلها وشاهد الحزمة تتحرك، واختر هجومًا: تنصّت، تعديل، إعادة إرسال، انتحال، أو وسيط MITM، ثم فعّل طبقات الحماية: AES-256-GCM، توقيع ECDSA، تبادل مفاتيح موثّق، ومنع إعادة الإرسال.
+- التشفير حقيقي (Web Crypto في المتصفح) ولا مكتبات جديدة؛ المهاجم كائن محلي لا يرسل شيئًا خارج الجهاز.
+- كل حدث يُرسل لمحرك CYRO (قواعد CR-CM-001..004): يكتشف ويحظر المهاجم ويُبطل المفاتيح أو يفرض التشفير ثم يتحقق، ويظهر في SOC ولوحة التحكم والخريطة. نص الرسائل لا يُخزَّن.
+- يحتاج فتح الصفحة عبر localhost أو 127.0.0.1 (متطلب Web Crypto).
 
-## الوظائف الرئيسية
+## تسلسل الدفاع النشط
+`هجوم ← كشف ← تحليل ← إنشاء حادثة ← استجابة آلية ← تحقق ← احتواء ← تقرير`
+كل مرحلة تُسجَّل بوقتها. التحقق فعلي: بعد الحظر يُرسَل حدث اختباري عبر المرشح نفسه ويجب أن يُرفض.
 
-- **لوحة SOC:** عرض الأحداث والتنبيهات والحوادث ومستويات الخطورة والتسلسل الزمني للنشاط.
-- **عمليات الأمن:** مراجعة التنبيهات ومعالجتها وتتبع الحوادث واستعراض السجلات وإنشاء تقارير PDF.
-- **الكشف القائم على القواعد:** قواعد كشف موثقة واستجابات آلية على مستوى التطبيق.
-- **مختبر المحاكاة:** سيناريوهات Brute Force وPort Scan وDDoS وPhishing وMalware.
-- **تحليل الروابط والتصيد:** تحليل مؤشرات وفق قواعد واضحة مع تفسير النتائج.
-- **سلامة الملفات:** حساب بصمة SHA-256 وتتبع تغييرات الملفات.
-- **تحليل كلمات المرور:** تتم المعالجة داخل المتصفح دون إرسال كلمات المرور أو تخزينها بواسطة التطبيق.
-- **اختبار التوعية الأمنية:** أسئلة ونتائج وتقارير PDF.
-- **تصور الهجمات:** مسارات توضيحية للأحداث المحاكية؛ عناوين الاختبار المحجوزة لا تمثل مواقع جغرافية حقيقية.
-- **مختبر الاتصال الآمن:** عروض تشفير داخل المتصفح وسيناريوهات محاكاة للتنصت والتعديل.
+## سيناريو عرض مقترح (3 دقائق)
+1. افتح **مختبر المحاكاة** واختر Brute Force وسرعة 1× واضغط بدء.
+2. راقب الأحداث والمسار حتى «الاحتواء»، ولاحظ أن سارة (مستخدمة عادية) لم تُصنَّف مهاجمة.
+3. افتح **مركز SOC ← الحوادث** وانقر الحادثة ونزّل التقرير PDF.
+4. جرّب **كاشف التصيد** بلصق رسالة مشبوهة، ثم عد للوحة التحكم لترى الحادثة.
 
-## Technology | التقنيات
+## الأمان
+CSRF، تحديد معدل الطلبات، CSP صارمة، حجب localhost والشبكات الخاصة (SSRF) مع تثبيت IP عند فحص الشهادة، استعلامات SQL مُعلَّمة، حدود حجم الملفات. لا تُحفظ كلمات المرور أو الملفات أو أسماء الملفات أو بصماتها أو نتائج الفحص والاختبار على الخادم؛ وتُعرض النتائج وقت الطلب فقط. بيانات محاكاة SOC مؤقتة في مجلد النظام وتُحذف بعد يوم. لا يُنفَّذ أي ملف.
+المحاكاة: مصادر الهجوم عناوين اختبار محجوزة (RFC 5737)، ولا اتصال خارجي، وعينات الملفات نصوص خاملة في الذاكرة. الحظر والعزل يجريان في جدار حماية **محاكى** داخل قاعدة البيانات ولا يمسّان جهازك أو شبكتك.
 
-- Python and Flask
-- SQLite
-- HTML, CSS, and JavaScript
-- Server-Sent Events (SSE)
-- Web Crypto API
-- SHA-256 and PDF report generation
+## حدود معلنة
+- التحليل قائم على قواعد (ليس نموذج ذكاء اصطناعي) وغياب المؤشرات لا يعني أن العنصر آمن.
+- فاحص الروابط لا يتتبع سلاسل التحويل (Redirects) عمدًا لتجنب الاتصال بمواقع غير موثوقة؛ يكتشف المختصرات والتحويل المضمَّن في المعاملات.
+- الـ Hash يتحقق من سلامة المحتوى ولا يكشف البرمجيات الخبيثة.
+- حدود قواعد الكشف مضبوطة لتناسب العرض المباشر (مذكورة في شروط كل قاعدة).
+- البث المباشر بتقنية Server-Sent Events (مدمجة في المتصفح) بدل WebSocket لأنها لا تحتاج مكتبات إضافية.
+- لا يوجد نظام حسابات/تسجيل دخول. يحصل كل متصفح تلقائيًا على معرّف زائر عشوائي داخل Cookie موقّع وآمن. لا يُقبل معرّف الجلسة من query string كوسيلة صلاحية، ويُعزل بث SOC ومختبر المحاكاة لكل زائر. مدة Cookie هي 30 يومًا؛ أما بيانات محاكاة SOC فتُخزَّن مؤقتًا خارج مجلد المشروع وتُنظَّف بعد يوم، ولا تُحفظ نتائج أدوات الزوار أو بياناتهم في سجل دائم. على الاستضافة اضبط `CYRO_SECRET_KEY` بقيمة عشوائية قوية وثابتة، واضبط `SESSION_COOKIE_SECURE=true` خلف HTTPS.
+- (اختياري) `python update_blocklist.py` ينزّل قائمة URLhaus المجانية مرة واحدة؛ هذه الميزة لم تُختبر على الإنترنت الحقيقي.
 
-## Run locally | التشغيل محليًا
+## الاختبارات
+`python -m unittest discover tests -v` — 33 اختبارًا: القواعد والاستجابة والتحقق والسيناريوهات الخمسة والخريطة ومختبر الاتصال. و`node tests/comm_core.test.js` — 9 اختبارات للتشفير والهجمات (اختياري، يحتاج Node 18+). الأحداث الاصطناعية موجودة في `tests/` فقط.
 
-### Windows
+## دليل العرض
+(اختياري) أضف دليل عرضك إلى `docs/` إن رغبت.
 
-1. Install Python 3.10 or later.
-2. Run `run.bat` and allow the first-time dependency installation to complete.
-3. Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
-
-Or run manually:
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-### ويندوز
-
-1. ثبّت Python إصدار 3.10 أو أحدث.
-2. شغّل الملف `run.bat` وانتظر تثبيت المتطلبات في أول تشغيل.
-3. افتح [http://127.0.0.1:5000](http://127.0.0.1:5000).
-
-أو شغّل المشروع يدويًا:
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-> The first run requires an internet connection to install dependencies. Once installed, the application is designed to run locally.  
-> يحتاج التشغيل الأول إلى اتصال بالإنترنت لتثبيت المكتبات، وبعد ذلك صُمم التطبيق للعمل محليًا.
-
-## Security and limitations | الأمان والقيود
-
-- Detection is rule-based; it is not an AI/ machine-learning detection model.
-- Simulated blocking and isolation do not enforce controls on real devices or network infrastructure.
-- A clean result from an individual analysis tool does not guarantee that an item is safe.
-- The platform is a prototype and should not be treated as a production-grade enterprise security control without independent testing, hardening, and integration with real infrastructure.
-- Do not enter real users' passwords or sensitive production data during demonstrations.
-- Visitor URL, phishing, file-scan, and quiz results are processed for the current response only; they are not stored in visitor history or forwarded to SOC event storage. SOC simulation telemetry uses temporary runtime storage and is pruned after one day.
-
-- يعتمد الكشف على قواعد محددة، وليس على نموذج ذكاء اصطناعي أو تعلم آلي.
-- الحظر والعزل المحاكيان لا يطبّقان ضوابط على الأجهزة الحقيقية أو البنية التحتية للشبكة.
-- النتيجة السليمة من أداة تحليل واحدة لا تضمن خلو العنصر من المخاطر.
-- المنصة نموذج أولي، ولا ينبغي اعتبارها حلًا أمنيًا مؤسسيًا جاهزًا للإنتاج قبل الاختبار المستقل والتقوية والربط بالبنية التحتية الحقيقية.
-- يُنصح بعدم إدخال كلمات مرور حقيقية أو بيانات إنتاج حساسة أثناء العروض.
-
-## Tests | الاختبارات
-
-Run the Python test suite:
-
-```bash
-python -m unittest discover tests -v
-```
-
-Optional JavaScript cryptography tests (Node.js 18+):
-
-```bash
-node tests/comm_core.test.js
-```
-
-## Project structure | هيكل المشروع
-
-```text
-app.py
-config.py
-backend/
-frontend/
-tests/
-data/
-requirements.txt
-run.bat
-```
-
-## Project | المشروع
-
-Developed as a cybersecurity learning and demonstration project.
-
-**Developer:** Hussein Adel  
-**Team identity:** HEXORA Technology
+## الهيكل
+`app.py` · `config.py` · `update_blocklist.py` · `backend/` (api, db, security, scanners, engine/{rules,core,store,simulator,bus}, reports, quiz) · `frontend/` (templates, static) · `tests/` · `data/` (قاعدة SQLite تُنشأ تلقائيًا)

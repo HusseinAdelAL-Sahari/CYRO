@@ -37,6 +37,8 @@ M = {
                        "Link carries another URL as a parameter", "It may redirect you to a different site."),
     "dns_fail": ("تعذر حل اسم النطاق", "النطاق غير موجود أو غير متاح حاليًا.",
                  "Domain could not be resolved", "The domain does not exist or is currently unavailable."),
+    "offline": ("لا يوجد اتصال بالإنترنت على الخادم", "لم يُفحص وجود النطاق وشهادته الآن؛ النتيجة تعتمد على تحليل شكل الرابط فقط.",
+                "Server is offline", "Domain existence and certificate could not be checked now; the result relies on the link's structure only."),
     "cert_invalid": ("شهادة HTTPS غير صالحة", "تعذر التحقق من الشهادة: {reason}.",
                      "Invalid HTTPS certificate", "Certificate could not be verified: {reason}."),
     "cert_ok": ("شهادة HTTPS صالحة", "أصدرتها: {issuer}، وتنتهي بعد {days} يومًا. الشهادة تثبت التشفير لا حسن النية.",
