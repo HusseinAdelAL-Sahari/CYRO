@@ -1,18 +1,64 @@
 {% extends "base.html" %}
 {% block title_key %}nav_home{% endblock %}
 {% block content %}
-<section class="hero">
+<section class="hero welcome">
+  <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
   <div class="hero-copy">
-    <h2 class="hero-title" data-i18n="h_title"></h2>
+    <p class="greet"><span class="greet-dot" aria-hidden="true"></span><span id="greetText"></span></p>
+    <h2 class="hero-title"><span data-i18n="h_title_a"></span> <span class="grad" data-i18n="h_title_b"></span></h2>
     <p class="hero-lead" data-i18n="h_lead"></p>
-    <form class="quick" id="quickForm" novalidate>
-      <label class="sr" for="quickInput" data-i18n="url_label"></label>
-      <input id="quickInput" class="quick-input" type="text" dir="ltr" maxlength="2048" autocomplete="off" spellcheck="false" data-i18n-ph="url_ph">
-      <button id="quickBtn" class="quick-btn" type="submit" data-i18n="h_check"></button>
-    </form>
-    <div class="examples" id="quickEx"><span class="ex-label" data-i18n="ex_label"></span></div>
-    <div id="quickOut" class="quick-out" aria-live="polite"></div>
+    <ol class="steps" aria-label="steps">
+      <li><i>1</i><span data-i18n="h_s1"></span></li>
+      <li><i>2</i><span data-i18n="h_s2"></span></li>
+      <li><i>3</i><span data-i18n="h_s3"></span></li>
+    </ol>
+    <div class="hero-cta">
+      <a class="btn btn-lg" href="/quiz"><svg class="ico sm"><use href="#i-game"/></svg><span data-i18n="h_play"></span></a>
+      <a class="btn btn-ghost btn-lg" href="#try" data-i18n="h_try"></a>
+    </div>
+    <p class="live" id="live" hidden></p>
   </div>
+
+  <div class="demo" aria-hidden="true">
+    <div class="demo-float">
+      <div class="phone"><div class="screen">
+        <span class="notch"></span>
+        <div class="bar-top"><span dir="ltr">9:41</span><b data-i18n="d_app"></b></div>
+
+        <div class="scene sceneA">
+          <div class="bubble">
+            <small data-i18n="d_from1"></small>
+            <p><span data-i18n="d_msg1"></span> <bdi class="lnk" dir="ltr" data-i18n="d_link1"></bdi></p>
+            <i class="beam"></i>
+          </div>
+          <div class="vcard danger">
+            <div class="vhead"><strong><svg class="ico sm"><use href="#i-shield"/></svg><span data-i18n="d_v1"></span></strong><span class="vscore" dir="ltr">67 / 100</span></div>
+            <div class="vtrack"><i class="vfill f67"></i></div>
+            <div class="vchips"><span class="c1" data-i18n="d_c1a"></span><span class="c2" data-i18n="d_c1b"></span><span class="c3" data-i18n="d_c1c"></span></div>
+          </div>
+        </div>
+
+        <div class="scene sceneB">
+          <div class="bubble">
+            <small data-i18n="d_from2"></small>
+            <p data-i18n="d_msg2"></p>
+            <i class="beam ok"></i>
+          </div>
+          <div class="vcard safe">
+            <div class="vhead"><strong><svg class="ico sm"><use href="#i-shield"/></svg><span data-i18n="d_v2"></span></strong><span class="vscore" dir="ltr">2 / 100</span></div>
+            <div class="vtrack"><i class="vfill f4"></i></div>
+            <div class="vchips"><span class="c1" data-i18n="d_c2a"></span><span class="c2" data-i18n="d_c2b"></span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <span class="fl f1"><svg class="ico sm"><use href="#i-link"/></svg><span data-i18n="nav_url"></span></span>
+    <span class="fl f2"><svg class="ico sm"><use href="#i-mail"/></svg><span data-i18n="nav_phish"></span></span>
+    <span class="fl f3"><svg class="ico sm"><use href="#i-file"/></svg><span data-i18n="nav_file"></span></span>
+  </div>
+</section>
+
+<section class="bench">
   <nav class="stack" aria-label="tools">
     <a class="cap c1" href="/url-scanner"><svg class="ico"><use href="#i-link"/></svg><span><strong data-i18n="nav_url"></strong><small data-i18n="h_url_d"></small></span></a>
     <a class="cap c2" href="/phishing"><svg class="ico"><use href="#i-mail"/></svg><span><strong data-i18n="nav_phish"></strong><small data-i18n="h_ph_d"></small></span></a>
@@ -20,6 +66,26 @@
     <a class="cap c4" href="/quiz"><svg class="ico"><use href="#i-game"/></svg><span><strong data-i18n="nav_quiz"></strong><small data-i18n="h_quiz_d"></small></span></a>
     <a class="cap c5" href="/password"><svg class="ico"><use href="#i-key"/></svg><span><strong data-i18n="nav_pass"></strong><small data-i18n="h_pass_d"></small></span></a>
   </nav>
+  <section class="try panel" id="try" aria-labelledby="tryT">
+    <h2 id="tryT" data-i18n="h_try_t"></h2>
+    <p class="tool-lead" data-i18n="h_try_d"></p>
+    <form class="quick" id="quickForm" novalidate>
+      <label class="sr" for="quickInput" data-i18n="url_label"></label>
+      <input id="quickInput" class="quick-input" type="text" dir="ltr" maxlength="2048" autocomplete="off" spellcheck="false" data-i18n-ph="url_ph">
+      <button id="quickBtn" class="quick-btn" type="submit" data-i18n="h_check"></button>
+    </form>
+    <div class="examples" id="quickEx"><span class="ex-label" data-i18n="ex_label"></span></div>
+    <div id="quickOut" class="quick-out" aria-live="polite"></div>
+  </section>
+</section>
+
+<section class="take panel" aria-labelledby="takeT">
+  <img class="take-qr" src="/qr.svg" alt="QR" width="168" height="168">
+  <div class="take-txt">
+    <h2 id="takeT" data-i18n="h_take_t"></h2>
+    <p data-i18n="h_take_d"></p>
+    <span class="take-url" dir="ltr">{{ booth_url }}</span>
+  </div>
 </section>
 
 <section class="habits" aria-labelledby="habT">
@@ -41,4 +107,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js') }}"></script><script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js', v='20261211-20') }}"></script><script src="{{ url_for('static', filename='js/home.js', v='20261211-20') }}"></script>{% endblock %}

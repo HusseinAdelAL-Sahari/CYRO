@@ -1,5 +1,5 @@
 """JSON API. Every route is CSRF-checked (POST) and rate-limited."""
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, jsonify, request, session
 
 import config
 import hashlib
@@ -9,8 +9,9 @@ import queue
 import re
 import sqlite3
 import threading
+import time
 
-from . import db, quiz
+from . import community, db, quiz
 from .engine import bus, simulator, core as engine, rules as engine_rules, store as engine_store
 from .scanners import file_check, phishing, url_scanner
 from .scanners.url_scanner import ScanError
@@ -24,13 +25,14 @@ file_scan_lock = threading.Semaphore(5)
 
 
 def _save(kind, result):
-    """Return scan results without retaining visitor data on the server."""
+    """Persist a scan; a storage failure must not hide the scan result."""
     try:
         result["saved"] = bool(db.record_scan(kind, result))
     except sqlite3.Error:
         log.exception("could not save scan")
         result["saved"] = False
-    # Visitor scan contents are deliberately not forwarded to SOC storage.
+    community.bump(kind)                  # booth counters (no personal data)
+    engine.ingest_scan(kind, result)      # real scan -> security event -> detection
 
 
 def _json_text(field):
@@ -119,6 +121,7 @@ def scan_file():
 @bp.get("/quiz")
 @protected
 def quiz_questions():
+    session["quiz_picks"] = {}           # a new game forgets earlier answers
     return jsonify({"ok": True, "questions": quiz.public()})
 
 
@@ -128,9 +131,19 @@ def quiz_check():
     body = request.get_json(silent=True)
     if not isinstance(body, dict) or not isinstance(body.get("id"), str):
         return api_error("invalid_json")
-    res = quiz.check(body["id"], body.get("pick"))
+    pick = body.get("pick")
+    if pick is not None and (not isinstance(pick, int) or isinstance(pick, bool)):
+        return api_error("invalid_json")
+    picks = dict(session.get("quiz_picks") or {})
+    qid = body["id"]
+    if qid in picks:
+        pick = picks[qid]               # the first answer is final, so asking again cannot reveal the key
+    res = quiz.check(qid, pick)
     if res is None:
         return api_error("invalid_json")
+    if qid not in picks:
+        picks[qid] = pick
+        session["quiz_picks"] = picks
     return jsonify({"ok": True, "result": res})
 
 
@@ -138,14 +151,28 @@ def quiz_check():
 @protected
 def quiz_submit():
     body = request.get_json(silent=True)
-    result = quiz.score(body.get("answers") if isinstance(body, dict) else None)
+    answers = dict(body.get("answers")) if isinstance(body, dict) and isinstance(body.get("answers"), dict) else {}
+    for qid, pick in (session.get("quiz_picks") or {}).items():     # server-recorded answers win
+        if pick is None:
+            answers.pop(qid, None)
+        else:
+            answers[qid] = pick
+    result = quiz.score(answers)
     if result is None:
         return api_error("invalid_json")
+    community.bump("quiz")
     try:
         db.record_quiz(result)
     except sqlite3.Error:
         log.exception("could not save quiz result")
     return jsonify({"ok": True, "result": result})
+
+
+@bp.get("/visits")
+@protected
+def visits():
+    """Anonymous totals for today (shown on the welcome screen)."""
+    return jsonify({"ok": True, "stats": community.stats()})
 
 
 # ---------- dashboard & reports ----------

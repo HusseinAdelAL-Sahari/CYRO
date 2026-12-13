@@ -196,7 +196,9 @@
   }
 
   // ---------- stream ----------
-  function mine(d) { return d.session && d.session === status.session; }
+  // Engine events/incidents carry a per-visitor prefix ("OWNER:sim-123"); the lab status carries the bare "sim-123".
+  function plain(x) { return String(x || "").split(":").pop(); }
+  function mine(d) { return !!d.session && !!status.session && plain(d.session) === plain(status.session); }
   const handlers = {
     sim: function (d) {
       if (d.type === "state") {

@@ -25,17 +25,18 @@
   <div id="labMsg" class="msg" aria-live="polite"></div>
 </section>
 
-<section class="panel">
-  <h2 data-i18n="lab_pipeline"></h2>
-  <ol class="pipeline" id="pipe"></ol>
-</section>
-
-<section class="panel">
+<section class="panel map-panel">
   <h2 data-i18n="lab_map"></h2>
   <div class="map-wrap" id="attackMap" data-lat="{{ lab_geo[0] }}" data-lon="{{ lab_geo[1] }}"></div>
   <div class="map-legend"></div>
   <p class="note" data-i18n="mp_note"></p>
 </section>
+
+<section class="panel">
+  <h2 data-i18n="lab_pipeline"></h2>
+  <ol class="pipeline" id="pipe"></ol>
+</section>
+
 
 <section class="lab-cols">
   <div class="panel"><h2 data-i18n="lab_feed"></h2><div id="feed" class="feed"></div></div>
@@ -44,4 +45,4 @@
 
 <section class="panel" id="labResult"></section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js') }}"></script><script src="{{ url_for('static', filename='js/attackmap.js') }}"></script><script src="{{ url_for('static', filename='js/lab.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tools.js', v='20261211-20') }}"></script><script src="{{ url_for('static', filename='js/attackmap.js', v='20261211-20') }}"></script><script src="{{ url_for('static', filename='js/lab.js', v='20261211-20') }}"></script>{% endblock %}

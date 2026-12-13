@@ -11,7 +11,7 @@
           rk_0: "متدرّب", rk_1: "يقظ", rk_2: "حارس", rk_3: "خبير", rk_4: "أسطورة الأمن",
           rkd_0: "بداية جيدة، راجع الشروحات وأعد المحاولة.", rkd_1: "تعرف الأساسيات، وما زال أمامك بعض الفخاخ.", rkd_2: "وعي أمني جيد، تلتقط معظم محاولات الاحتيال.", rkd_3: "وعي عالٍ، قلّ أن يخدعك مهاجم.", rkd_4: "أداء كامل تقريبًا. شارك ما تعلمته مع من حولك.",
           cat_phishing: "التصيد", cat_social: "الهندسة الاجتماعية", cat_passwords: "كلمات المرور", cat_network: "أمن الشبكات", cat_general: "أمن عام",
-          q_load: "جارٍ تحميل الأسئلة…", q_share_txt: "حصلت على رتبة «{r}» ({s}/{t}) في تحدّي الوعي الأمني من CYRO، فريق HEXOUR Technology. جرّب أنت أيضًا!" },
+          q_load: "جارٍ تحميل الأسئلة…", q_share_note: "حمّل بطاقة بنتيجتك أو أرسل رسالة جاهزة لمن تحب ليجرّب التحدي.", q_share_txt: "حصلت على رتبة «{r}» ({s}/{t}) في تحدّي الوعي الأمني من CYRO، فريق HEXOUR Technology. جرّب أنت أيضًا!" },
     en: { q_start: "Start the challenge", q_intro_t: "Security awareness challenge", q_intro: "12 real-life situations on phishing, social engineering, passwords and networks. Answer fast for more points and keep your streak alive.",
           q_r1: "12 questions", q_r2: "20 seconds each", q_r3: "Instant explanation after each answer",
           q_of: "Question", q_next: "Next question", q_finish: "Show my result", q_retry: "Play again", q_review: "Answer review",
@@ -21,7 +21,7 @@
           rk_0: "Trainee", rk_1: "Alert", rk_2: "Guardian", rk_3: "Expert", rk_4: "Security legend",
           rkd_0: "A good start. Read the explanations and try again.", rkd_1: "You know the basics, a few traps remain.", rkd_2: "Solid awareness, you catch most scams.", rkd_3: "High awareness, attackers rarely fool you.", rkd_4: "Near-perfect. Share what you learned with others.",
           cat_phishing: "Phishing", cat_social: "Social engineering", cat_passwords: "Passwords", cat_network: "Network security", cat_general: "General security",
-          q_load: "Loading questions…", q_share_txt: "I reached the “{r}” rank ({s}/{t}) in the CYRO security awareness challenge by the HEXOUR Technology team. Try it!" }
+          q_load: "Loading questions…", q_share_note: "Download a card with your result, or send a ready message so others try the challenge.", q_share_txt: "I reached the “{r}” rank ({s}/{t}) in the CYRO security awareness challenge by the HEXOUR Technology team. Try it!" }
   });
   const SECONDS = 20, el = CG.el;
   const box = document.getElementById("quiz");
@@ -70,7 +70,7 @@
     const q = questions[idx], remaining = Math.max(left, 0);
     const r = await CG.api("/api/quiz/check", { id: q.id, pick: i });
     if (!r.ok) { error = r.error; view = "error"; draw(); return; }
-    const c = r.result; answers[q.id] = i === null ? undefined : i;
+    const c = r.result; i = c.picked; answers[q.id] = i === null ? undefined : i;
     let gain = 0;
     if (c.ok) { streak += 1; best = Math.max(best, streak); gain = 100 + Math.round(remaining * 2.5) + Math.min(streak - 1, 5) * 20; points += gain; }
     else { streak = 0; }
@@ -167,13 +167,13 @@
     w.appendChild(bars);
     const acts = el("div", "btn-row");
     const again = el("button", "btn", CG.t("q_retry")); again.type = "button"; again.addEventListener("click", start);
-    const share = el("button", "btn btn-ghost", CG.t("q_share")); share.type = "button";
-    share.addEventListener("click", function () {
-      const txt = CG.t("q_share_txt").replace("{r}", CG.t("rk_" + rk)).replace("{s}", CG.num(result.score)).replace("{t}", CG.num(result.total));
-      const done = function () { share.textContent = CG.t("q_copied"); setTimeout(function () { share.textContent = CG.t("q_share"); }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done); else done();
-    });
-    acts.append(again, share); w.appendChild(acts);
+    const card = CG.cardButton(function () { return { rank: CG.t("rk_" + rk), score: CG.num(result.score), total: CG.num(result.total), name: "" }; });
+    const teach = CG.teachButtons(CG.teachText("quiz", { rank: CG.t("rk_" + rk), score: result.score, total: result.total }));
+    acts.appendChild(again);
+    const panel = el("div", "teach"), th = el("div", "teach-head"), tr = el("div", "btn-row");
+    th.append(el("strong", "", CG.t("sh_title")), el("span", "note", CG.t("q_share_note")));
+    tr.appendChild(card); teach.forEach(function (t) { tr.appendChild(t); });
+    panel.append(th, tr); w.append(panel, acts);
     w.appendChild(el("h3", "", CG.t("q_review")));
     const list = el("div", "list");
     result.review.forEach(function (rv, i) {
