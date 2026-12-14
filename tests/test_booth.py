@@ -33,14 +33,12 @@ class BoothTests(unittest.TestCase):
         res = self.c.post("/api/quiz/submit", json={"answers": {q[0]: q[6] for q in quiz.Q}}, headers=self.h).get_json()["result"]
         self.assertEqual(res["score"], 0)
 
-    def test_counters_and_qr(self):
+    def test_counters(self):
         community.bump("url")
         community.bump("url")
         community.bump("quiz")
         self.assertEqual((community.stats()["url"], community.stats()["quiz"]), (2, 1))
         self.assertEqual(self.c.get("/api/visits").get_json()["stats"]["url"], 2)
-        r = self.c.get("/qr.svg")
-        self.assertEqual((r.status_code, r.mimetype), (200, "image/svg+xml"))
 
 
 
@@ -74,6 +72,17 @@ class LeaderboardRemovedTests(unittest.TestCase):
         for path in ("/board", "/api/board", "/api/board/options"):
             self.assertEqual(c.get(path).status_code, 404, path)
         self.assertNotIn("/board", c.get("/").get_data(as_text=True))
+
+
+class RemovedFeaturesTests(unittest.TestCase):
+    def test_no_qr_kiosk_or_teach_leftovers(self):
+        import app as cyro
+        c = cyro.app.test_client()
+        self.assertEqual(c.get("/qr.svg").status_code, 404)
+        home = c.get("/").get_data(as_text=True)
+        for word in ("kiosk", "qr.svg", "booth-url", "teach"):
+            self.assertNotIn(word, home)
+        self.assertEqual(c.get("/static/js/kiosk.js").status_code, 404)
 
 
 if __name__ == "__main__":

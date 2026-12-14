@@ -1,9 +1,7 @@
 """CYRO - Intelligent Cybersecurity Platform (entry point)."""
 import gzip
-import io
 import os
 import secrets
-import socket
 import time
 from datetime import timedelta
 
@@ -26,36 +24,6 @@ PAGES = {
     "lab": ("lab.html", "nav_lab", "lab"),
     "reports": ("reports.html", "nav_reports", "report"),
 }
-
-
-_lan_cache = {"t": 0.0, "ip": ""}
-
-
-def _lan_ip():
-    """Local network address, looked up at most once a minute (it used to run on every page view)."""
-    now = time.time()
-    if now - _lan_cache["t"] > 60:
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-                s.settimeout(0.2)
-                s.connect(("10.255.255.255", 1))       # no packet is sent; it only selects the local interface
-                _lan_cache["ip"] = s.getsockname()[0]
-        except OSError:
-            _lan_cache["ip"] = ""
-        _lan_cache["t"] = now
-    return _lan_cache["ip"]
-
-
-def lan_url(host_url=""):
-    """Address visitors on the same Wi-Fi can open (used for the booth QR code)."""
-    forced = os.environ.get("CYRO_PUBLIC_URL")
-    if forced:
-        return forced.rstrip("/") + "/"
-    port = os.environ.get("PORT", "5000")
-    ip = _lan_ip()
-    if ip and not ip.startswith("127."):
-        return f"http://{ip}:{port}/"
-    return host_url or f"http://127.0.0.1:{port}/"
 
 
 def create_app():
@@ -100,8 +68,7 @@ def create_app():
 
     @app.context_processor
     def inject():
-        return {"csrf_token": browser_session.get("csrf_token", ""), "max_file_mb": config.MAX_FILE_MB, "lab_geo": config.LAB_SERVER_GEO,
-                "booth_url": lan_url(request.host_url)}
+        return {"csrf_token": browser_session.get("csrf_token", ""), "max_file_mb": config.MAX_FILE_MB, "lab_geo": config.LAB_SERVER_GEO}
 
     @app.after_request
     def security_headers(resp):
@@ -152,7 +119,7 @@ def create_app():
 
     @app.after_request
     def speed(resp):
-        """Compress text responses and let browsers keep versioned static files (booth Wi-Fi is often slow)."""
+        """Compress text responses and let browsers keep versioned static files (helps on slow connections)."""
         path = request.path
         if (resp.status_code != 200 or "gzip" not in request.headers.get("Accept-Encoding", "")
                 or resp.headers.get("Content-Encoding") or resp.mimetype not in _TEXT):
@@ -172,17 +139,6 @@ def create_app():
         resp.headers["Vary"] = "Accept-Encoding"
         return resp
 
-    @app.route("/qr.svg")
-    def qr_svg():
-        """QR code of the booth address (never of user-supplied text)."""
-        try:
-            import segno
-        except ImportError:
-            abort(404)
-        buf = io.BytesIO()
-        segno.make(lan_url(request.host_url), error="m").save(buf, kind="svg", scale=8, border=2, dark="#000521", light="#FFFFFF")
-        return app.response_class(buf.getvalue(), mimetype="image/svg+xml", headers={"Cache-Control": "no-store"})
-
     @app.route("/<slug>")
     def page(slug):
         if slug not in PAGES:
@@ -196,5 +152,5 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    print("\n  CYRO is running.\n  This laptop : http://127.0.0.1:5000\n  Visitors    : " + lan_url() + "   (same Wi-Fi)\n")
+    print("\n  CYRO is running on http://127.0.0.1:5000\n")
     app.run(host="0.0.0.0", port=5000, debug=False)

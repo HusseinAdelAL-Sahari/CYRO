@@ -31,7 +31,7 @@ def _save(kind, result):
     except sqlite3.Error:
         log.exception("could not save scan")
         result["saved"] = False
-    community.bump(kind)                  # booth counters (no personal data)
+    community.bump(kind)                  # anonymous counters (no personal data)
     engine.ingest_scan(kind, result)      # real scan -> security event -> detection
 
 

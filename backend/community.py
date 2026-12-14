@@ -1,4 +1,4 @@
-"""Booth-wide visit counters (shared by all visitors, unlike the private per-visitor databases in db.py).
+"""Site-wide visit counters (shared by all visitors, unlike the private per-visitor databases in db.py).
 
 Only anonymous totals are stored: how many links/messages/files were checked and how many quiz rounds
 were completed today. Nothing about any person is kept.

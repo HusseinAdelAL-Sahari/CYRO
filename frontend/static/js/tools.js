@@ -113,7 +113,6 @@
     CG.remember(function () {
       const wrap = el("div", "result");
       wrap.appendChild(CG.verdictBox(r, kind));
-      if (r.verdict !== "safe" && kind !== "file" && CG.teachBar) wrap.appendChild(CG.teachBar(kind, r));
       wrap.appendChild(el("h3", "", CG.t("findings")));
       wrap.appendChild(findingsList(r.findings));
       if (r.links && r.links.length) {
