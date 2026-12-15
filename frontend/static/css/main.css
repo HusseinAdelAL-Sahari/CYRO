@@ -831,3 +831,10 @@ html{scroll-behavior:smooth}
 .bench{max-width:1180px;margin-inline:auto;width:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .bench .try{max-width:none;margin:0}
 @media (max-width:900px){.bench{grid-template-columns:1fr}}
+
+/* ===== impact feedback (after the quiz) ===== */
+.fb{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;border:1px dashed rgba(109,182,255,.4);background:rgba(32,120,207,.08)}
+.fb-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.fb-row>span{min-width:0}
+.fb .chips{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:560px){.fb-row{flex-direction:column;align-items:flex-start}}

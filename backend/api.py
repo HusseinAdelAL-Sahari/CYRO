@@ -121,8 +121,10 @@ def scan_file():
 @bp.get("/quiz")
 @protected
 def quiz_questions():
-    session["quiz_picks"] = {}           # a new game forgets earlier answers
-    return jsonify({"ok": True, "questions": quiz.public()})
+    rnd = quiz.new_round()                # random 12 of the bank, shuffled order and options
+    session["quiz_round"] = rnd
+    session["quiz_picks"] = {}            # a new game forgets earlier answers
+    return jsonify({"ok": True, "questions": quiz.public(rnd)})
 
 
 @bp.post("/quiz/check")
@@ -131,6 +133,9 @@ def quiz_check():
     body = request.get_json(silent=True)
     if not isinstance(body, dict) or not isinstance(body.get("id"), str):
         return api_error("invalid_json")
+    rnd = session.get("quiz_round")
+    if not rnd:
+        return api_error("no_round")
     pick = body.get("pick")
     if pick is not None and (not isinstance(pick, int) or isinstance(pick, bool)):
         return api_error("invalid_json")
@@ -138,7 +143,7 @@ def quiz_check():
     qid = body["id"]
     if qid in picks:
         pick = picks[qid]               # the first answer is final, so asking again cannot reveal the key
-    res = quiz.check(qid, pick)
+    res = quiz.check(qid, pick, rnd)
     if res is None:
         return api_error("invalid_json")
     if qid not in picks:
@@ -150,6 +155,9 @@ def quiz_check():
 @bp.post("/quiz/submit")
 @protected
 def quiz_submit():
+    rnd = session.get("quiz_round")
+    if not rnd:
+        return api_error("no_round")
     body = request.get_json(silent=True)
     answers = dict(body.get("answers")) if isinstance(body, dict) and isinstance(body.get("answers"), dict) else {}
     for qid, pick in (session.get("quiz_picks") or {}).items():     # server-recorded answers win
@@ -157,9 +165,10 @@ def quiz_submit():
             answers.pop(qid, None)
         else:
             answers[qid] = pick
-    result = quiz.score(answers)
+    result = quiz.score(answers, rnd)
     if result is None:
         return api_error("invalid_json")
+    session.pop("quiz_round", None)       # a finished round cannot be submitted twice
     community.bump("quiz")
     try:
         db.record_quiz(result)
@@ -168,11 +177,28 @@ def quiz_submit():
     return jsonify({"ok": True, "result": result})
 
 
+@bp.post("/feedback")
+@protected
+def feedback():
+    """Two anonymous questions after the quiz; each kind is counted once per browser session."""
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("kind"), str) or not isinstance(body.get("answer"), str):
+        return api_error("invalid_json")
+    done = dict(session.get("fb_done") or {})
+    if body["kind"] in done:
+        return jsonify({"ok": True, "already": True})
+    if not community.add_feedback(body["kind"], body["answer"]):
+        return api_error("invalid_json")
+    done[body["kind"]] = True
+    session["fb_done"] = done
+    return jsonify({"ok": True})
+
+
 @bp.get("/visits")
 @protected
 def visits():
-    """Anonymous totals for today (shown on the welcome screen)."""
-    return jsonify({"ok": True, "stats": community.stats()})
+    """Anonymous totals (shown on the welcome screen)."""
+    return jsonify({"ok": True, "stats": community.stats(), "feedback": community.feedback_summary()})
 
 
 # ---------- dashboard & reports ----------

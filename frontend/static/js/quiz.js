@@ -11,7 +11,7 @@
           rk_0: "متدرّب", rk_1: "يقظ", rk_2: "حارس", rk_3: "خبير", rk_4: "أسطورة الأمن",
           rkd_0: "بداية جيدة، راجع الشروحات وأعد المحاولة.", rkd_1: "تعرف الأساسيات، وما زال أمامك بعض الفخاخ.", rkd_2: "وعي أمني جيد، تلتقط معظم محاولات الاحتيال.", rkd_3: "وعي عالٍ، قلّ أن يخدعك مهاجم.", rkd_4: "أداء كامل تقريبًا. شارك ما تعلمته مع من حولك.",
           cat_phishing: "التصيد", cat_social: "الهندسة الاجتماعية", cat_passwords: "كلمات المرور", cat_network: "أمن الشبكات", cat_general: "أمن عام",
-          q_load: "جارٍ تحميل الأسئلة…", q_share_txt: "حصلت على رتبة «{r}» ({s}/{t}) في تحدّي الوعي الأمني من CYRO، فريق HEXOUR Technology. جرّب أنت أيضًا!" },
+          q_load: "جارٍ تحميل الأسئلة…", fb_title: "رأيك يهمنا (سؤالان فقط)", fb_learned: "هل تعلّمت شيئًا جديدًا؟", fb_habit: "هل ستفحص الروابط قبل الضغط عليها من الآن؟", fb_yes: "نعم", fb_some: "قليلًا", fb_maybe: "ربما", fb_no: "لا", fb_thanks: "شكرًا لك!", q_share_txt: "حصلت على رتبة «{r}» ({s}/{t}) في تحدّي الوعي الأمني من CYRO، فريق HEXOUR Technology. جرّب أنت أيضًا!" },
     en: { q_start: "Start the challenge", q_intro_t: "Security awareness challenge", q_intro: "12 real-life situations on phishing, social engineering, passwords and networks. Answer fast for more points and keep your streak alive.",
           q_r1: "12 questions", q_r2: "20 seconds each", q_r3: "Instant explanation after each answer",
           q_of: "Question", q_next: "Next question", q_finish: "Show my result", q_retry: "Play again", q_review: "Answer review",
@@ -21,12 +21,12 @@
           rk_0: "Trainee", rk_1: "Alert", rk_2: "Guardian", rk_3: "Expert", rk_4: "Security legend",
           rkd_0: "A good start. Read the explanations and try again.", rkd_1: "You know the basics, a few traps remain.", rkd_2: "Solid awareness, you catch most scams.", rkd_3: "High awareness, attackers rarely fool you.", rkd_4: "Near-perfect. Share what you learned with others.",
           cat_phishing: "Phishing", cat_social: "Social engineering", cat_passwords: "Passwords", cat_network: "Network security", cat_general: "General security",
-          q_load: "Loading questions…", q_share_txt: "I reached the “{r}” rank ({s}/{t}) in the CYRO security awareness challenge by the HEXOUR Technology team. Try it!" }
+          q_load: "Loading questions…", fb_title: "Your opinion matters (two quick questions)", fb_learned: "Did you learn something new?", fb_habit: "Will you check links before clicking from now on?", fb_yes: "Yes", fb_some: "A little", fb_maybe: "Maybe", fb_no: "No", fb_thanks: "Thank you!", q_share_txt: "I reached the “{r}” rank ({s}/{t}) in the CYRO security awareness challenge by the HEXOUR Technology team. Try it!" }
   });
   const SECONDS = 20, el = CG.el;
   const box = document.getElementById("quiz");
   let questions = [], answers = {}, idx = 0, result = null, view = "intro", error = null;
-  let points = 0, streak = 0, best = 0, fb = null, left = SECONDS, timer = null, locked = false, log = [];
+  let fbDone = {}, points = 0, streak = 0, best = 0, fb = null, left = SECONDS, timer = null, locked = false, log = [];
 
   const rankOf = function (pct) { return pct >= 95 ? 4 : pct >= 80 ? 3 : pct >= 60 ? 2 : pct >= 35 ? 1 : 0; };
   const stop = function () { if (timer) { clearInterval(timer); timer = null; } };
@@ -141,6 +141,27 @@
     result = r.result; view = "result"; draw();
   }
 
+  function feedbackBlock() {
+    const box = el("div", "fb");
+    box.appendChild(el("strong", "", CG.t("fb_title")));
+    [["learned", ["yes", "some", "no"]], ["habit", ["yes", "maybe", "no"]]].forEach(function (q) {
+      const row = el("div", "fb-row"), chips = el("div", "chips");
+      row.appendChild(el("span", "", CG.t("fb_" + q[0])));
+      if (fbDone[q[0]]) { chips.appendChild(el("span", "chip on", CG.t("fb_thanks"))); }
+      else q[1].forEach(function (a) {
+        const b = el("button", "chip chip-btn", CG.t("fb_" + a)); b.type = "button";
+        b.addEventListener("click", async function () {
+          chips.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          const r = await CG.api("/api/feedback", { kind: q[0], answer: a });
+          if (r.ok) { fbDone[q[0]] = true; draw(); } else chips.querySelectorAll("button").forEach(function (x) { x.disabled = false; });
+        });
+        chips.appendChild(b);
+      });
+      row.appendChild(chips); box.appendChild(row);
+    });
+    return box;
+  }
+
   function resultView() {
     const w = el("div", "game"), rk = rankOf(result.percent);
     const hero = el("div", "game-hero rk" + rk);
@@ -165,6 +186,7 @@
       bars.appendChild(row);
     });
     w.appendChild(bars);
+    w.appendChild(feedbackBlock());
     const acts = el("div", "btn-row");
     const again = el("button", "btn", CG.t("q_retry")); again.type = "button"; again.addEventListener("click", start);
     const card = CG.cardButton(function () { return { rank: CG.t("rk_" + rk), score: CG.num(result.score), total: CG.num(result.total), name: "" }; });

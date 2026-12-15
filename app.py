@@ -1,5 +1,6 @@
 """CYRO - Intelligent Cybersecurity Platform (entry point)."""
 import gzip
+import json
 import os
 import secrets
 import time
@@ -138,6 +139,15 @@ def create_app():
         resp.headers["Content-Encoding"] = "gzip"
         resp.headers["Vary"] = "Accept-Encoding"
         return resp
+
+    @app.route("/manifest.webmanifest")
+    def manifest():
+        """Lets visitors add the site to their phone's home screen."""
+        data = {"name": "CYRO — قبل أن تضغط، افحص", "short_name": "CYRO", "lang": "ar", "dir": "rtl",
+                "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#000521", "theme_color": "#000521",
+                "icons": [{"src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+                          {"src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+        return app.response_class(json.dumps(data, ensure_ascii=False), mimetype="application/manifest+json")
 
     @app.route("/<slug>")
     def page(slug):

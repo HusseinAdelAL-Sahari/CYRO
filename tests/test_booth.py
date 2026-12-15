@@ -18,20 +18,58 @@ class BoothTests(unittest.TestCase):
     def tearDown(self):
         community.PATH = self._old
 
+    def start(self):
+        qs = self.c.get("/api/quiz").get_json()["questions"]
+        with self.c.session_transaction() as s:
+            rnd = s["quiz_round"]
+        return qs, rnd
+
+    def right(self, rnd, qid):
+        return quiz.check(qid, None, rnd)["correct"]
+
+    def post(self, path, **body):
+        return self.c.post(path, json=body, headers=self.h)
+
+    def test_round_served_is_random_and_has_no_answers(self):
+        qs, _ = self.start()
+        self.assertEqual(len(qs), 12)
+        self.assertNotIn("correct", str(qs[0]))
+        again, _ = self.start()
+        self.assertNotEqual([q["id"] for q in qs], [q["id"] for q in again])
+
+    def test_check_requires_a_round(self):
+        fresh = self.c.post("/api/quiz/check", json={"id": "p1", "pick": 0}, headers=self.h)
+        self.assertEqual(fresh.get_json()["error"], "no_round")
+
+    def test_question_outside_the_round_is_refused(self):
+        qs, _ = self.start()
+        outside = next(q[0] for q in quiz.Q if q[0] not in {x["id"] for x in qs})
+        self.assertEqual(self.post("/api/quiz/check", id=outside, pick=0).status_code, 400)
+
     def test_first_answer_is_final(self):
-        self.c.get("/api/quiz")
-        q = quiz.Q[0]
-        wrong = (q[6] + 1) % 3
-        self.c.post("/api/quiz/check", json={"id": q[0], "pick": wrong}, headers=self.h)
-        again = self.c.post("/api/quiz/check", json={"id": q[0], "pick": q[6]}, headers=self.h).get_json()["result"]
+        qs, rnd = self.start()
+        qid = qs[0]["id"]
+        good = self.right(rnd, qid)
+        self.post("/api/quiz/check", id=qid, pick=(good + 1) % 3)
+        again = self.post("/api/quiz/check", id=qid, pick=good).get_json()["result"]
         self.assertFalse(again["ok"])
 
     def test_cannot_forge_score_through_submit(self):
-        self.c.get("/api/quiz")
-        for q in quiz.Q:
-            self.c.post("/api/quiz/check", json={"id": q[0], "pick": None}, headers=self.h)
-        res = self.c.post("/api/quiz/submit", json={"answers": {q[0]: q[6] for q in quiz.Q}}, headers=self.h).get_json()["result"]
+        qs, rnd = self.start()
+        for q in qs:
+            self.post("/api/quiz/check", id=q["id"], pick=None)
+        forged = {q["id"]: self.right(rnd, q["id"]) for q in qs}
+        res = self.post("/api/quiz/submit", answers=forged).get_json()["result"]
         self.assertEqual(res["score"], 0)
+
+    def test_full_game_scores_and_cannot_be_resubmitted(self):
+        qs, rnd = self.start()
+        for q in qs:
+            r = self.post("/api/quiz/check", id=q["id"], pick=self.right(rnd, q["id"])).get_json()["result"]
+            self.assertTrue(r["ok"])
+        res = self.post("/api/quiz/submit", answers={}).get_json()["result"]
+        self.assertEqual((res["score"], res["total"]), (12, 12))
+        self.assertEqual(self.post("/api/quiz/submit", answers={}).get_json()["error"], "no_round")
 
     def test_counters(self):
         community.bump("url")
@@ -40,6 +78,32 @@ class BoothTests(unittest.TestCase):
         self.assertEqual((community.stats()["url"], community.stats()["quiz"]), (2, 1))
         self.assertEqual(self.c.get("/api/visits").get_json()["stats"]["url"], 2)
 
+    def test_feedback_counts_once_per_question_and_rejects_junk(self):
+        self.assertTrue(self.post("/api/feedback", kind="learned", answer="yes").get_json()["ok"])
+        self.assertTrue(self.post("/api/feedback", kind="learned", answer="no").get_json().get("already"))
+        self.assertEqual(self.post("/api/feedback", kind="habit", answer="bogus").status_code, 400)
+        self.assertEqual(self.post("/api/feedback", kind="other", answer="yes").status_code, 400)
+        fb = self.c.get("/api/visits").get_json()["feedback"]
+        self.assertEqual((fb["learned"]["yes"], fb["learned"]["no"], fb["n"], fb["learned_pct"]), (1, 0, 1, 100))
+
+    def test_learned_percentage_counts_yes_and_a_little(self):
+        for a in ("yes", "some", "no", "no"):
+            community.add_feedback("learned", a)
+        self.assertEqual(community.feedback_summary()["learned_pct"], 50)
+
+
+class SharePreviewTests(unittest.TestCase):
+    def test_preview_tags_icons_and_manifest(self):
+        import app as cyro
+        c = cyro.app.test_client()
+        html = c.get("/").get_data(as_text=True)
+        for tag in ('property="og:image"', 'property="og:title"', 'name="twitter:card"', 'rel="manifest"', 'rel="apple-touch-icon"'):
+            self.assertIn(tag, html)
+        m = c.get("/manifest.webmanifest")
+        self.assertEqual((m.status_code, m.mimetype), (200, "application/manifest+json"))
+        for icon in m.get_json()["icons"]:
+            self.assertEqual(c.get(icon["src"]).status_code, 200)
+        self.assertEqual(c.get("/static/img/og.jpg").status_code, 200)
 
 
 class SpeedTests(unittest.TestCase):

@@ -18,7 +18,7 @@
       err_file_too_large: "حجم الملف يتجاوز الحد المسموح.", err_no_file: "اختر ملفًا أولًا.",
       err_empty_file: "الملف فارغ.", err_invalid_hash: "قيمة Hash غير صالحة (يجب 64 خانة سداسية عشرية).",
       err_network: "تعذر الاتصال بالخادم.", err_server: "حدث خطأ في الخادم.", err_not_found: "غير موجود.",
-      err_db: "تعذر حفظ البيانات.", err_not_allowed: "غير مسموح الآن."
+      err_db: "تعذر حفظ البيانات.", err_not_allowed: "غير مسموح الآن.", err_no_round: "انتهت هذه الجولة. ابدأ جولة جديدة."
     },
     en: {
       v_safe: "No risk indicators", v_suspicious: "Suspicious", v_dangerous: "Dangerous",
@@ -37,7 +37,7 @@
       err_file_too_large: "File exceeds the allowed size.", err_no_file: "Choose a file first.",
       err_empty_file: "The file is empty.", err_invalid_hash: "Invalid hash (must be 64 hex characters).",
       err_network: "Could not reach the server.", err_server: "Server error.", err_not_found: "Not found.",
-      err_db: "Could not save data.", err_not_allowed: "Not allowed right now."
+      err_db: "Could not save data.", err_not_allowed: "Not allowed right now.", err_no_round: "This round has ended. Start a new one."
     }
   });
 

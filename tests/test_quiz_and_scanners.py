@@ -20,8 +20,41 @@ class QuizGameTests(unittest.TestCase):
         self.assertIsNone(quiz.check(quiz.Q[0][0], 99))
         self.assertIsNone(quiz.check(quiz.Q[0][0], True))
 
-    def test_twelve_questions(self):
-        self.assertEqual(len(quiz.Q), 12)
+    def test_bank_is_large_and_balanced(self):
+        self.assertGreaterEqual(len(quiz.Q), 30)
+        self.assertEqual(len({q[0] for q in quiz.Q}), len(quiz.Q))
+        for cat in quiz.CATS:
+            self.assertGreaterEqual(len([q for q in quiz.Q if q[1] == cat]), 6)
+        for q in quiz.Q:
+            self.assertEqual((len(q[4]), len(q[5])), (3, 3))
+            self.assertTrue(0 <= q[6] < 3)
+
+    def test_round_has_twelve_unique_questions_covering_every_topic(self):
+        for _ in range(60):
+            rnd = quiz.new_round()
+            ids = [i for i, _ in rnd]
+            self.assertEqual(len(ids), 12)
+            self.assertEqual(len(set(ids)), 12)
+            cats = [quiz._BY_ID[i][1] for i in ids]
+            for cat in quiz.CATS:
+                self.assertGreaterEqual(cats.count(cat), 2)
+
+    def test_shuffled_options_still_grade_correctly(self):
+        for _ in range(60):
+            rnd = quiz.new_round()
+            shown = quiz.public(rnd)
+            for (qid, perm), item in zip(rnd, shown):
+                q = quiz._BY_ID[qid]
+                at = quiz.check(qid, perm.index(q[6]), rnd)
+                self.assertTrue(at["ok"])
+                self.assertEqual(item["options"]["ar"][at["correct"]], q[4][q[6]])
+                self.assertEqual(item["options"]["en"][at["correct"]], q[5][q[6]])
+            perfect = {qid: perm.index(quiz._BY_ID[qid][6]) for qid, perm in rnd}
+            self.assertEqual(quiz.score(perfect, rnd)["score"], 12)
+            self.assertEqual(quiz.score({}, rnd)["score"], 0)
+
+    def test_rounds_differ(self):
+        self.assertNotEqual({tuple(i for i, _ in quiz.new_round()) for _ in range(12)}.__len__(), 1)
 
 
 class UrlScannerRegressionTests(unittest.TestCase):
