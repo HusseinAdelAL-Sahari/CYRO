@@ -1,6 +1,6 @@
 # CYRO — Intelligent Cybersecurity Platform
 
-> تطوير فريق **HEXOUR Technology** · Developed by the HEXOUR Technology team
+> تطوير فريق **HEXORA Technology** · Developed by the HEXORA Technology team
 
 منصة أمن سيبراني تفاعلية تعمل **محليًا بالكامل ودون إنترنت**: أدوات فحص، مركز عمليات SOC، مختبر محاكاة هجمات، **خريطة هجمات مباشرة**، ومحرك كشف واستجابة دفاعية آلية.
 
