@@ -104,7 +104,7 @@ python -m venv .venv
 
 على Windows:
 ```powershell
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
