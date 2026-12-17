@@ -1078,3 +1078,39 @@ html.pending body{visibility:hidden;animation:unveil 0s 1.5s forwards}
   #commRoot .scene .stage .btn-row .btn{flex:1 1 110px}
   #commRoot .lab-cols{gap:12px}
 }
+
+
+/* Critical scope fix: .scene is also used by the animated home-page phone.
+   The communication lab section must remain a normal in-flow panel. */
+#commRoot > .scene.panel{
+  position:relative;
+  inset:auto;
+  display:block;
+  flex:none;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:auto;
+  opacity:1;
+  visibility:visible;
+  animation:none;
+  transform:none;
+  z-index:auto;
+  overflow:visible;
+}
+#commRoot > .scene.panel > .stage{
+  position:relative;
+  inset:auto;
+  width:100%;
+  min-width:0;
+  opacity:1;
+  visibility:visible;
+  animation:none;
+  transform:none;
+}
+#commRoot > .scene.panel > .outcome{
+  position:relative;
+  inset:auto;
+  width:100%;
+  min-width:0;
+}
