@@ -6,22 +6,20 @@
           q_r1: "12 سؤالًا", q_r2: "20 ثانية لكل سؤال", q_r3: "شرح فوري بعد كل إجابة",
           q_of: "السؤال", q_next: "السؤال التالي", q_finish: "اعرض نتيجتي", q_retry: "العب مرة أخرى", q_review: "مراجعة الإجابات",
           q_right_t: "إجابة صحيحة", q_wrong_t: "إجابة غير صحيحة", q_time_t: "انتهى الوقت", q_correct_is: "الإجابة الصحيحة", q_pts: "نقطة",
-          q_streak: "سلسلة", q_score: "النقاط", q_time: "ث", q_final: "نتيجتك النهائية", q_rank: "رتبتك", q_bycat: "أداؤك حسب المجال",
-          q_share: "انسخ نتيجتي", q_copied: "تم النسخ", q_best: "أفضل سلسلة", q_yours: "إجابتك", q_skipped: "لم تُجب", q_keys: "اختصار: اضغط 1 أو 2 أو 3",
+          q_streak: "سلسلة", q_score: "النقاط", q_time: "ث",  q_rank: "رتبتك", q_bycat: "أداؤك حسب المجال",   q_best: "أفضل سلسلة", q_yours: "إجابتك", q_skipped: "لم تُجب", q_keys: "اختصار: اضغط 1 أو 2 أو 3",
           rk_0: "متدرّب", rk_1: "يقظ", rk_2: "حارس", rk_3: "خبير", rk_4: "أسطورة الأمن",
           rkd_0: "بداية جيدة، راجع الشروحات وأعد المحاولة.", rkd_1: "تعرف الأساسيات، وما زال أمامك بعض الفخاخ.", rkd_2: "وعي أمني جيد، تلتقط معظم محاولات الاحتيال.", rkd_3: "وعي عالٍ، قلّ أن يخدعك مهاجم.", rkd_4: "أداء كامل تقريبًا. شارك ما تعلمته مع من حولك.",
           cat_phishing: "التصيد", cat_social: "الهندسة الاجتماعية", cat_passwords: "كلمات المرور", cat_network: "أمن الشبكات", cat_general: "أمن عام",
-          q_load: "جارٍ تحميل الأسئلة…", fb_title: "رأيك يهمنا (سؤالان فقط)", fb_learned: "هل تعلّمت شيئًا جديدًا؟", fb_habit: "هل ستفحص الروابط قبل الضغط عليها من الآن؟", fb_yes: "نعم", fb_some: "قليلًا", fb_maybe: "ربما", fb_no: "لا", fb_thanks: "شكرًا لك!", q_share_txt: "حصلت على رتبة «{r}» ({s}/{t}) في تحدّي الوعي الأمني من CYRO، فريق HEXOUR Technology. جرّب أنت أيضًا!" },
+          q_load: "جارٍ تحميل الأسئلة…", fb_title: "رأيك يهمنا (سؤالان فقط)", fb_learned: "هل تعلّمت شيئًا جديدًا؟", fb_habit: "هل ستفحص الروابط قبل الضغط عليها من الآن؟", fb_yes: "نعم", fb_some: "قليلًا", fb_maybe: "ربما", fb_no: "لا", fb_thanks: "شكرًا لك!", },
     en: { q_start: "Start the challenge", q_intro_t: "Security awareness challenge", q_intro: "12 real-life situations on phishing, social engineering, passwords and networks. Answer fast for more points and keep your streak alive.",
           q_r1: "12 questions", q_r2: "20 seconds each", q_r3: "Instant explanation after each answer",
           q_of: "Question", q_next: "Next question", q_finish: "Show my result", q_retry: "Play again", q_review: "Answer review",
           q_right_t: "Correct", q_wrong_t: "Not quite", q_time_t: "Time is up", q_correct_is: "Correct answer", q_pts: "pts",
-          q_streak: "Streak", q_score: "Points", q_time: "s", q_final: "Your final result", q_rank: "Your rank", q_bycat: "Performance by topic",
-          q_share: "Copy my result", q_copied: "Copied", q_best: "Best streak", q_yours: "Your answer", q_skipped: "No answer", q_keys: "Shortcut: press 1, 2 or 3",
+          q_streak: "Streak", q_score: "Points", q_time: "s",  q_rank: "Your rank", q_bycat: "Performance by topic",   q_best: "Best streak", q_yours: "Your answer", q_skipped: "No answer", q_keys: "Shortcut: press 1, 2 or 3",
           rk_0: "Trainee", rk_1: "Alert", rk_2: "Guardian", rk_3: "Expert", rk_4: "Security legend",
           rkd_0: "A good start. Read the explanations and try again.", rkd_1: "You know the basics, a few traps remain.", rkd_2: "Solid awareness, you catch most scams.", rkd_3: "High awareness, attackers rarely fool you.", rkd_4: "Near-perfect. Share what you learned with others.",
           cat_phishing: "Phishing", cat_social: "Social engineering", cat_passwords: "Passwords", cat_network: "Network security", cat_general: "General security",
-          q_load: "Loading questions…", fb_title: "Your opinion matters (two quick questions)", fb_learned: "Did you learn something new?", fb_habit: "Will you check links before clicking from now on?", fb_yes: "Yes", fb_some: "A little", fb_maybe: "Maybe", fb_no: "No", fb_thanks: "Thank you!", q_share_txt: "I reached the “{r}” rank ({s}/{t}) in the CYRO security awareness challenge by the HEXOUR Technology team. Try it!" }
+          q_load: "Loading questions…", fb_title: "Your opinion matters (two quick questions)", fb_learned: "Did you learn something new?", fb_habit: "Will you check links before clicking from now on?", fb_yes: "Yes", fb_some: "A little", fb_maybe: "Maybe", fb_no: "No", fb_thanks: "Thank you!", }
   });
   const SECONDS = 20, el = CG.el;
   const box = document.getElementById("quiz");

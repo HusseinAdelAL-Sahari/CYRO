@@ -301,21 +301,37 @@ VISITOR_TTL_DAYS = 30
 _last_cleanup = 0.0
 
 
+MAX_VISITOR_DBS = 3000      # hard cap: a script minting fresh sessions cannot fill the disk
+
+
 def cleanup_visitors():
-    """Delete visitor DB files untouched for VISITOR_TTL_DAYS (runs at most hourly)."""
+    """Delete visitor DB files untouched for VISITOR_TTL_DAYS, and the oldest ones beyond MAX_VISITOR_DBS (at most every 10 min)."""
     global _last_cleanup
     now = time.time()
-    if now - _last_cleanup < 3600:
+    if now - _last_cleanup < 600:
         return
     _last_cleanup = now
     folder = config.BASE_DIR / "data" / "visitors"
     if not folder.is_dir():
         return
     cutoff = now - VISITOR_TTL_DAYS * 86400
-    for f in folder.glob("*.sqlite3*"):
+    alive = []
+    for f in folder.glob("*.sqlite3"):
         try:
-            if f.stat().st_mtime < cutoff:
-                f.unlink()
-                _INITIALIZED.discard(f)
+            mtime = f.stat().st_mtime
+        except OSError:
+            continue
+        (alive.append((mtime, f)) if mtime >= cutoff else _drop(f))
+    if len(alive) > MAX_VISITOR_DBS:
+        alive.sort(key=lambda x: x[0])
+        for _, f in alive[:len(alive) - MAX_VISITOR_DBS]:
+            _drop(f)
+
+
+def _drop(f):
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        try:
+            (f.parent / (f.name + suffix)).unlink()
         except OSError:
             pass
+    _INITIALIZED.discard(f)
