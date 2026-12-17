@@ -1251,3 +1251,24 @@ html.pending body{visibility:hidden;animation:unveil 0s 1.5s forwards}
   #commRoot .wv-row{gap:6px}
   #commRoot .wv-row .k{min-width:58px}
 }
+
+
+/* Mobile RTL correction: keep the animated channel rail in its own gutter.
+   The grid geometry is LTR; the attacker card itself remains Arabic RTL. */
+@media (max-width:820px){
+  #commRoot .zone{
+    direction:ltr;
+    grid-template-columns:44px minmax(0,1fr);
+  }
+  #commRoot .zone>.attacker{
+    direction:rtl;
+    text-align:start;
+  }
+  #commRoot .zone>.track{
+    left:22px;
+    right:auto;
+  }
+  #commRoot .zone>.pkt{
+    direction:ltr;
+  }
+}
