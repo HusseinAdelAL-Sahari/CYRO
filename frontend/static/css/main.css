@@ -701,7 +701,7 @@ h1,h2,h3{letter-spacing:0}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 
 /* ===== performance: nothing here repaints while the page is idle ===== */
-.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,5,33,.94)}
+.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:#000521;isolation:isolate;}
 .status-pill i{position:relative;box-shadow:none;animation:none}
 .status-pill i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;opacity:.6;animation:pulse2 2s ease-out infinite;will-change:transform,opacity}
 @keyframes pulse2{from{transform:scale(1);opacity:.6}to{transform:scale(2.9);opacity:0}}
