@@ -984,3 +984,97 @@ html.pending body{visibility:hidden;animation:unveil 0s 1.5s forwards}
   .comm .wire.lv-insecure,.comm .wire.lv-partial,
   .comm .wire.lv-insecure::before,.comm .wire.lv-partial::before{animation:none!important}
 }
+
+
+/* ===== CYRO communication lab: contained three-party layout ===== */
+#commRoot.comm{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  align-self:stretch;
+}
+#commRoot .scene,
+#commRoot .lab-cols{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+#commRoot .scene{
+  overflow:hidden;
+}
+#commRoot .scene .stage{
+  display:grid;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);
+  gap:clamp(10px,1.2vw,16px);
+  align-items:stretch;
+  direction:ltr;
+}
+#commRoot .scene .stage>.actor,
+#commRoot .scene .stage>.channel{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+#commRoot .scene .stage>.actor{
+  overflow-wrap:anywhere;
+}
+#commRoot .channel,
+#commRoot .zone,
+#commRoot .wire-view,
+#commRoot .outcome{
+  min-width:0;
+  max-width:100%;
+}
+#commRoot .zone>.attacker{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#commRoot .scene .stage .actor-head{
+  min-width:0;
+  flex-wrap:wrap;
+}
+#commRoot .scene .stage .actor-head strong{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#commRoot .scene .stage .btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  min-width:0;
+}
+#commRoot .scene .stage .btn-row .btn{
+  flex:1 1 130px;
+  min-width:0;
+  white-space:normal;
+}
+#commRoot .lab-cols{
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+  gap:16px;
+}
+#commRoot .lab-cols>.panel{min-width:0;overflow:hidden}
+@media(max-width:1100px){
+  #commRoot .scene .stage{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #commRoot .scene .stage>.actor,
+  #commRoot .scene .stage>.channel{
+    width:100%;
+  }
+  #commRoot .zone{min-height:0}
+  #commRoot .lab-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+  #commRoot{gap:12px}
+  #commRoot .scene .stage{gap:12px}
+  #commRoot .scene .stage>.actor{padding:12px}
+  #commRoot .scene .stage .btn-row .btn{flex:1 1 110px}
+  #commRoot .lab-cols{gap:12px}
+}
